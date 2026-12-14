@@ -1,0 +1,12 @@
+work/
+release/
+*.p12
+*.jks
+source/assets/*-Variable.ttf
+GitHub/
+local.properties
+*.apk
+*.idsig
+*.keystore
+*.log
+.idea/
