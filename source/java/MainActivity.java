@@ -32,7 +32,8 @@ public final class MainActivity extends Activity {
     LinearLayout root,body;ScrollView scroller;Dialog sheet;
     EditText nameField,numberField,extField,noteField;
     Plan draft;long selected;String original;
-    final ZoneId zone=ZoneId.systemDefault();
+    int[] exportIds;
+    ZoneId zone=ZoneId.systemDefault();
     final Handler handler=new Handler(Looper.getMainLooper());
     final SharedPreferences.OnSharedPreferenceChangeListener changes=(p,k)->{
         if(resumed&&page==0&&("history".equals(k)||"testAt".equals(k)))handler.post(()->{if(resumed&&page==0)render(true);});
@@ -42,11 +43,12 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
         getOnBackInvokedDispatcherCompat();
         if(b!=null){
+            exportIds=b.getIntArray("exportIds");
             page=b.getInt("page");tab=b.getInt("tab");selected=b.getLong("selected");draft=Store.decode(b.getString("draft"));
             original=b.getString("original");advanced=b.getBoolean("advanced");
         }
         if(b!=null)pattern=Store.decode(b.getString("pattern"));if(page==4&&pattern==null)page=1; if(page==1&&draft==null)page=0;
-        engine.restore();
+        privacy();engine.restore();ScheduleWidget.refresh(this);
     }
     void getOnBackInvokedDispatcherCompat(){
         if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0,this::back);
@@ -56,18 +58,19 @@ public final class MainActivity extends Activity {
     @Override public void onBackPressed(){back();}
     @Override protected void onSaveInstanceState(Bundle b){
         capture();super.onSaveInstanceState(b);b.putInt("page",page);b.putInt("tab",tab);
+        if(exportIds!=null)b.putIntArray("exportIds",exportIds);
         b.putLong("selected",selected);b.putString("original",original);b.putBoolean("advanced",advanced);
         if(pattern!=null)b.putString("pattern",Store.encode(pattern));if(draft!=null)b.putString("draft",Store.encode(draft));
     }
     @Override public void onResume(){
-        super.onResume();resumed=true;prefs.registerOnSharedPreferenceChangeListener(changes);
+        super.onResume();resumed=true;privacy();prefs.registerOnSharedPreferenceChangeListener(changes);
         render(true);
     }
-    @Override public void onPause(){capture();resumed=false;prefs.unregisterOnSharedPreferenceChangeListener(changes);super.onPause();}
+    @Override public void onPause(){handler.removeCallbacks(ticker);capture();resumed=false;prefs.unregisterOnSharedPreferenceChangeListener(changes);super.onPause();}
     void back(){
         if(page==4){leaveRepeat(false);return;}
         if(page==1){
-            capture();if(!Store.encode(draft).equals(original)||selected!=draft.anchor){
+            capture();if(!Store.encode(draft).equals(original)||selected!=(draft.id==0?draft.anchor:draft.due)){
                 confirm("Discard changes?","Your edits will be lost.","Discard",this::home);
             }else home();
         }else if(page==3||page==5||page==6){page=2;render(false);}
@@ -189,6 +192,9 @@ public final class MainActivity extends Activity {
     }
     void message(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     void render(boolean retain){
+        zone=(page==1||page==4)&&draft!=null?draft.zone():ZoneId.systemDefault();
+        handler.removeCallbacks(ticker);countdown=null;
+        if(page==0)ScheduleWidget.refresh(this);
         int scroll=retain&&scroller!=null?scroller.getScrollY():0;
         capture();numberField=null;
         sun=prefs.getBoolean("sun",true);theme=Palette.valueOf(prefs.getString(sun?"sunTheme":"theme",sun?"DAYBREAK":"GLACIER"));
@@ -217,6 +223,7 @@ public final class MainActivity extends Activity {
         String name=page==5?"Quick guide":page==6?"About":page==4?"Repeat":page==0?(sun?(tab==0?"Calls":"History"):"Call Scheduler"):page==1?(draft.id==0?"New call":"Edit call"):page==2?"Settings":"Appearance";
         TextView title=pageTitle=text(name,sun?29:23,660,c.ink);title.setLetterSpacing(-.028f);title.setMaxLines(2);header.addView(title,weight());
         if(page==0){
+            header.addView(tool(PRESET,"Templates",this::templates));
             header.addView(tool(searching?CLOSE:SEARCH,searching?"Close search":"Search",()->{searching=!searching;query="";render(false);}));
             header.addView(tool(SETTINGS,"Settings",()->{page=2;render(false);}));
         }else if(page==1&&draft.id!=0)header.addView(tool(TRASH,"Delete schedule",()->delete(draft)));
@@ -261,7 +268,7 @@ public final class MainActivity extends Activity {
             e.post(()->{e.requestFocus();getSystemService(InputMethodManager.class).showSoftInput(e,0);});
         }
     }
-    String time(long ts){return android.text.format.DateFormat.getTimeFormat(this).format(new Date(ts));}
+    String time(long ts){return inZone(ts,zone);}
     LocalDate date(long ts){return Plan.local(ts,zone).toLocalDate();}
     String day(long ts){
         LocalDate dt=date(ts);LocalDate today=LocalDate.now(zone);
@@ -275,11 +282,15 @@ public final class MainActivity extends Activity {
         space(body,9);int count=0;
         if(tab==0){
             List<Plan> all=store.list();
-            if(sun&&!searching)landscape(all.isEmpty()||!all.get(0).enabled?null:all.get(0));
+            Plan active=searching?null:all.stream().filter(p->p.retrying()&&!p.number.isEmpty()).findFirst().orElse(null);
+            if(active!=null)live(active);
+            else if(sun&&!searching)landscape(all.isEmpty()||!all.get(0).enabled?null:all.get(0));
+            if(active==null&&!searching)completedMorning();
             if((engine.voice()&&!engine.phone())||!engine.exact()||!engine.notifications()){
                 row(card(body),SLIDERS,"Finish setup","Review call and alarm access",CHEVRON,()->{page=2;render(false);});space(body,12);
             }
             for(Plan p:all)if(matches(p)){
+                if(p==active){count++;continue;}
                 LinearLayout l=card(body);LinearLayout top=box(true);top.setPadding(d(16),d(14),d(6),d(14));
                 LinearLayout labels=box(false);
                 labels.addView(text(p.enabled?day(p.due):"Paused",14,550,c.muted));space(labels,2);
@@ -288,6 +299,9 @@ public final class MainActivity extends Activity {
                 top.addView(tool(MORE,"Schedule options",()->options(p)));l.addView(top);rule(l);
                 String detail=p.unit==Plan.WAKE?"Wake-up · "+p.limit+(p.auto?" calls":" alerts")+" · "+p.spacing():
                     (p.auto?"Auto call":"Reminder")+" · "+p.repeats();
+                if(p.movedFrom>0)detail+=" · Moved once";
+                if(!p.fixedZone.isEmpty())detail+=" · "+Plan.local(p.due,p.zone()).format(DateTimeFormatter.ofPattern("MMM d"))+" "+inZone(p.due,p.zone())+" "+p.fixedZone;
+                if(!p.enabled&&p.result.equals("Review restored schedule"))detail+=" · Review before enabling";
                 if(p.limit>0&&(p.unit!=Plan.WAKE||p.used>0))detail+=" · "+(p.limit-p.used)+" left";
                 row(l,p.auto?PHONE:BELL,p.name(),detail,CHEVRON,()->edit(p));
                 ability(l,p);touch(top,0,18,0,()->edit(p));space(body,12);count++;
@@ -296,13 +310,17 @@ public final class MainActivity extends Activity {
             if(historyBar==null||historyBar.getContext()!=this)historyBar=segments(new String[]{"All","Activity","Errors"},filter,k->{filter=k;refreshList();});
             body.addView(historyBar);space(body,12);
             JSONArray h=store.history();LinearLayout list=null;
-            for(int i=h.length()-1;i>=0;i--){
-                JSONObject o=h.optJSONObject(i);if(o==null)continue;
-                Plan p=Store.decode(o.optString("plan"));boolean err=o.optBoolean("error");
-                if(p==null||!matches(p)||filter==1&&err||filter==2&&!err)continue;
+            Map<String,List<JSONObject>> groups=new LinkedHashMap<>();grouping(h,groups);
+            for(List<JSONObject> group:groups.values()){
+                JSONObject o=group.get(0);Plan p=Store.decode(o.optString("plan"));boolean err=o.optBoolean("error");
                 if(list==null)list=card(body);else rule(list);
-                long at=o.optLong("at");String status=o.optString("status");
-                row(list,err?INFO:p.auto?PHONE:BELL,p.name(),day(at)+" · "+time(at)+"\n"+status,CHEVRON,()->historyItem(p,status,at));count++;
+                String status=o.optString("status");long at=o.optLong("at");
+                long attempts=group.stream().filter(x->x.optString("status").contains("Dial requested")||x.optString("status").contains("Reminder sent")).count();
+                String caption=eventLabel(o);
+                if(p.unit==Plan.WAKE&&attempts>0)caption=day(at)+" · "+attempts+(attempts==1?" attempt":" attempts")+"\n"+status;
+                row(list,err?INFO:p.auto?PHONE:BELL,p.name(),caption,CHEVRON,()->{
+                    if(p.unit==Plan.WAKE)sessionHistory(group,p);else historyItem(p,status,at);
+                });count++;
             }
             if(h.length()>0){space(body,12);body.addView(button("Clear history",null,false,()->confirm("Clear history?","Remove all activity records and dismiss past reminders. Your schedules will stay in place.","Clear history",()->{
                 SharedPreferences.Editor edit=prefs.edit().remove("history");
@@ -327,7 +345,11 @@ public final class MainActivity extends Activity {
     }
     void options(Plan p){
         LinearLayout s=panel(p.name());
-        runRow(s,p);rule(s);
+        if(!p.number.isEmpty()){
+            runRow(s,p);rule(s);
+            if(p.enabled&&p.unit!=Plan.ONCE)row(s,CLOCK,"Move next only",null,null,()->{close();moveOne(p);});
+            row(s,PRESET,"Save as template",null,null,()->saveTemplate(p));
+        }
         row(s,SLIDERS,"Edit",null,null,()->{close();edit(p);});
         row(s,COPY,"Duplicate",null,null,()->{close();duplicate(p);});
         row(s,p.enabled?PAUSE:PLAY,p.enabled?"Pause":"Resume",null,null,()->{close();pause(p);});
@@ -335,12 +357,19 @@ public final class MainActivity extends Activity {
     }
     void delete(Plan p){confirm("Delete schedule?","Remove "+p.name()+" and cancel its upcoming calls.","Delete",()->{engine.cancel(p.id);store.remove(p.id);home();});}
     void pause(Plan p){
+        if(!Store.encode(p).equals(Store.encodeOrEmpty(store.get(p.id)))){message("Schedule changed.");render(true);return;}
+        if(!p.enabled&&p.result.equals("Review restored schedule")){edit(p);message("Review before saving.");return;}
         if(p.enabled){engine.cancel(p.id);p.enabled=false;store.save(p);}
         else{
             if(!canSave(p))return;
+            if(p.auto&&p.stopConnected&&!engine.logAccess()){message("Review Call Log access before resuming.");return;}
             if(p.due<=System.currentTimeMillis()){
-                if(p.unit==Plan.WAKE){p.used=0;p.dialedAt=0;}
-                p.due=p.next(System.currentTimeMillis(),zone);
+                long now=System.currentTimeMillis();
+                if(p.unit==Plan.WAKE&&(p.used>0||p.movedFrom!=0))p.skipSession(now,p.zone());
+                else{
+                    p.due=p.next(Math.max(now,p.movedFrom),p.zone());
+                    p.movedFrom=0;
+                }
             }
             if(p.due==0){message("Choose a new time to resume.");edit(p);return;}
             p.enabled=true;
@@ -349,11 +378,29 @@ public final class MainActivity extends Activity {
         }
         render(true);
     }
-    void duplicate(Plan p){p.id=0;p.used=0;p.dialedAt=0;p.until=0;p.enabled=true;edit(p);}
+    void duplicate(Plan p){
+        Plan copy=Store.decode(Store.encode(p));copy.id=0;copy.enabled=true;
+        copy.used=copy.deferrals=0;copy.dialedAt=copy.movedFrom=copy.session=0;copy.result="";
+        boolean expired=copy.until!=0&&copy.until<LocalDate.now(copy.zone()).toEpochDay();
+        if(expired)copy.until=0;
+        LocalDateTime target=LocalDate.now(copy.zone()).atTime(Plan.local(copy.anchor,copy.zone()).toLocalTime());
+        if(Plan.millis(target,copy.zone())<=System.currentTimeMillis())target=target.plusDays(1);
+        copy.anchor=Plan.millis(target,copy.zone());copy.due=0;
+        long first=copy.next(System.currentTimeMillis(),copy.zone());
+        if(first>0)copy.anchor=first;
+        edit(copy);
+        if(expired)message("Past end date cleared. Review the new dates.");
+        else if(first==0)message("Choose a new end date or repeat pattern.");
+    }
     long nextTime(){return Plan.millis(LocalDateTime.now(zone).plusMinutes(5).withSecond(0).withNano(0),zone);}
     void edit(Plan p){
         keyboardOff();page=1;draft=p==null?new Plan():p;
-        selected=draft.id==0?nextTime():draft.unit==Plan.WAKE&&draft.used>0?Plan.millis(date(draft.due).atTime(Plan.local(draft.anchor,zone).toLocalTime()),zone):draft.due;draft.anchor=selected;
+        zone=draft.zone();
+        selected=draft.id==0?(draft.anchor>0?draft.anchor:nextTime()):draft.retrying()?Plan.millis(date(draft.due).atTime(Plan.local(draft.anchor,zone).toLocalTime()),zone):draft.due;
+        if(draft.id==0)draft.anchor=selected;
+        if(draft.result.equals("Review restored schedule")&&selected<=System.currentTimeMillis()){
+            long next=draft.next(System.currentTimeMillis(),zone);selected=next>0?next:nextTime();
+        }
         advanced=!draft.ext.isEmpty()||draft.timer!=0||draft.conflict!=1||!draft.sound||!draft.vibrate;
         original=Store.encode(draft);render(false);
     }
@@ -411,6 +458,7 @@ public final class MainActivity extends Activity {
     }
     void advancePanel(LinearLayout more){
         more.removeAllViews();rule(more);
+        row(more,SYSTEM,"Time zone",draft.fixedZone.isEmpty()?"Follow phone · "+zone.getId():draft.fixedZone+" · "+inZone(selected,ZoneId.systemDefault())+" on phone",CHEVRON,this::chooseZone);rule(more);
         if(extField.getParent()!=null)((ViewGroup)extField.getParent()).removeView(extField);
         if(engine.voice()){more.addView(extField);rule(more);}
         if(draft.auto){
@@ -483,6 +531,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int req,int result,Intent data){
         super.onActivityResult(req,result,data);
+        if((req==81||req==82)&&result==RESULT_OK&&data!=null&&data.getData()!=null){transfer(data.getData(),req==81);return;}
         if(req!=42||result!=RESULT_OK||data==null||data.getData()==null||draft==null)return;
         try(Cursor cursor=getContentResolver().query(data.getData(),new String[]{ContactsContract.CommonDataKinds.Phone.NUMBER,ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME},null,null,null)){
             if(cursor!=null&&cursor.moveToFirst()){
@@ -558,6 +607,8 @@ public final class MainActivity extends Activity {
         LinearLayout preview=box(false);pad(preview,17,15);preview.setBackground(shape(c.wash,sun?25:17,0));
         previewTitle=text("",18,660,c.ink);previewTimes=text("",15,580,c.accent);previewInfo=text("",13,430,c.muted);
         preview.addView(previewTitle);space(preview,6);preview.addView(previewTimes);space(preview,6);preview.addView(previewInfo);
+        if(pattern.unit==Plan.WAKE||repeatMode==2)preview.setContentDescription("View all attempts");
+        preview.setOnClickListener(v->{if(pattern.unit==Plan.WAKE)previewAll();});
         body.addView(preview);repeatFields=box(false);body.addView(repeatFields);
         refreshPattern(false);footer("Apply repeat",CHECK,()->leaveRepeat(true));
     }
@@ -570,6 +621,10 @@ public final class MainActivity extends Activity {
         for(int i=0;i<7;i++)if((days&(1<<i))!=0)s.append(new String[]{"Mon","Tue","Wed","Thu","Fri","Sat","Sun"}[i]).append(" ");
         return s.toString().trim();
     }
+    void previewAll(){
+        Plan p=Store.decode(Store.encode(pattern));p.anchor=selected;p.used=0;
+        p.due=p.next(selected-1,zone);if(p.due!=0)timeline(p);
+    }
     void preview(){
         Plan p=Store.decode(Store.encode(pattern));p.anchor=selected;p.used=0;
         if(p.unit==0){p.until=0;p.limit=0;}if(p.unit==Plan.WAKE&&p.days==0)p.skipped.clear();
@@ -577,15 +632,16 @@ public final class MainActivity extends Activity {
         String title=p.unit==Plan.WAKE?"Up to "+p.limit+(p.auto?" calls":" reminders")+" · "+p.spacing():p.unit==0?"One time":p.repeats();
         long first=p.due;StringBuilder line=new StringBuilder();
         boolean shortStep=p.unit==Plan.WAKE||p.unit==Plan.MINUTE||p.unit==Plan.HOUR;
-        for(int i=0;p.due!=0&&i<3;i++){
-            if(i>0)line.append("   ›   ");
-            line.append(shortStep?time(p.due):date(p.due).format(DateTimeFormatter.ofPattern("MMM d")));
+        for(int i=0;p.due!=0&&i<(p.unit==Plan.WAKE?Math.min(5,p.limit):3);i++){
+            if(i>0)line.append(p.unit==Plan.WAKE?"  ›  ":"   ›   ");
+            if(p.unit==Plan.WAKE)line.append(Plan.local(p.due,zone).format(DateTimeFormatter.ofPattern(android.text.format.DateFormat.is24HourFormat(this)?"HH:mm":"h:mm")));
+            else line.append(shortStep?time(p.due):date(p.due).format(DateTimeFormatter.ofPattern("MMM d")));
             p.advance(p.due,zone);if(p.unit==Plan.WAKE&&p.used==0)break;
         }
-        if(p.due!=0&&(p.unit!=Plan.WAKE||p.used>0))line.append("   …");
+        if(p.due!=0&&(p.unit!=Plan.WAKE||p.used>0))line.append(p.unit==Plan.WAKE?"  ·  View all":"   …");
         if(first==0)line.append("Check your dates or weekdays");
         Motion.update(previewTitle,title);Motion.update(previewTimes,line.toString());
-        Motion.update(previewInfo,p.unit==Plan.WAKE?weekdays(p.days)+(first==0?"":"  ·  "+day(first)):
+        Motion.update(previewInfo,p.unit==Plan.WAKE?weekdays(p.days)+(first==0?"":"  ·  "+day(first)+"  ·  "+time(first)):
                 (p.unit==0?day(selected)+" at "+time(selected):(p.limit==0?"No count limit":p.limit+" total")+
                 (p.until==0?"":" · Until "+LocalDate.ofEpochDay(p.until))+(shortStep?"":" · "+time(selected))));
     }
@@ -760,7 +816,9 @@ public final class MainActivity extends Activity {
             if(!engine.notifications()){notificationPermission();return;}
             if(!engine.exact()){exactPermission();return;}
         }
-        if(!once.auto){dispatchOnce(once);return;}
+        Plan candidate=store.list().stream().filter(p->p.canCount(System.currentTimeMillis())&&p.auto==once.auto&&
+            p.number.equals(once.number)&&p.ext.equals(once.ext)&&(source.id==0||p.id==source.id)).findFirst().orElse(null);
+        if(!once.auto){if(candidate!=null)earlyChoice(once,candidate);else dispatchOnce(once);return;}
         List<PhoneAccountHandle> lines=engine.accounts();
         boolean missing=!once.account.isEmpty()&&lines.stream().noneMatch(h->engine.key(h).equals(once.account));
         if(missing||once.account.isEmpty()&&needsLine()){
@@ -768,11 +826,22 @@ public final class MainActivity extends Activity {
             String[] labels=new String[lines.size()];
             for(int i=0;i<lines.size();i++)labels[i]=engine.label(lines.get(i),i);
             choice("Choose a SIM",labels,-1,k->{
-                once.account=engine.key(lines.get(k));once.sim=labels[k];confirmRun(once);
+                once.account=engine.key(lines.get(k));once.sim=labels[k];confirmRun(once,candidate);
             });
-        }else confirmRun(once);
+        }else confirmRun(once,candidate);
     }
-    void confirmRun(Plan once){
+    void earlyChoice(Plan once,Plan p){
+        LinearLayout panel=panel(once.auto?"Call now?":"Send reminder?");
+        description(panel,p.name()+" · "+once.number+(once.auto?"\n"+(once.account.isEmpty()?"Phone default":once.sim)+(once.speaker?" · Speaker on":""):"")+
+            "\nWake-up starts at "+time(p.due));
+        row(panel,BOLT,once.auto?"Call once":"Send once","Keep the "+time(p.due)+" attempt",CHEVRON,()->{close();dispatchOnce(once);});
+        rule(panel);row(panel,REFRESH,"Count as first try","Replace "+time(p.due)+" · Next "+time(p.due+p.gapMinutes(1)*60000L),CHEVRON,()->{
+            close();String error=engine.countNow(p,once);
+            message(error==null?"First attempt counted":error);if(error==null&&page==1){tab=0;home();}
+        });show();
+    }
+    void confirmRun(Plan once,Plan candidate){
+        if(candidate!=null){earlyChoice(once,candidate);return;}
         String line=once.account.isEmpty()?"Phone default":once.sim;
         confirm("Call now?",once.number+(once.ext.isEmpty()?"":"  ·  Ext. "+once.ext)+"\n"+line+
             (once.speaker?"  ·  Speaker on":"")+"\n\nOne call only. Your schedule stays the same.","Call now",()->dispatchOnce(once));
@@ -808,17 +877,22 @@ public final class MainActivity extends Activity {
         }
         if(p.auto&&!p.account.isEmpty()&&engine.accounts().stream().noneMatch(h->engine.key(h).equals(p.account))){message("Choose an available SIM.");return;}
         if(selected<=System.currentTimeMillis()){message("Choose a future date and time.");return;}
-        p.anchor=selected;p.deferrals=0;p.result="";p.enabled=true;
+        boolean same=p.id!=0&&p.unit==Plan.MONTH&&Store.decode(original).unit==Plan.MONTH;
+        boolean keepMove=p.id!=0&&selected==p.due&&p.movedFrom!=0&&Store.decode(original).unit==p.unit;
+        if(!keepMove){p.anchor=p.nextAnchor(selected,same);p.movedFrom=0;}
+        p.session=0;p.lastZone=ZoneId.systemDefault().getId();
+        p.deferrals=0;p.result="";p.enabled=true;
         if(p.limit>0&&p.limit<=p.used){message("The total needs to exceed "+p.used+" past occurrences.");return;}
-        p.due=p.next(System.currentTimeMillis(),zone);
+        p.due=keepMove?selected:p.next(System.currentTimeMillis(),zone);
         if(p.due==0){message("Check the repeat days and end date.");return;}
         Plan old=store.get(p.id);
+        if(old!=null&&original!=null&&!Store.encode(old).equals(original)){message("Schedule changed. Review the latest time.");home();return;}
         if(p.id!=0&&old==null){message("This schedule has ended. Create a new one.");home();return;}
-        if(p.auto&&p.unit!=0){
+        if(p.auto&&(p.unit!=0||old!=null&&old.result.equals("Review restored schedule"))){
             String stop=p.limit==0?"No count limit":(p.limit-p.used)+" remaining";
             if(p.unit==Plan.WAKE)stop=weekdays(p.days)+(p.skipped.isEmpty()?"":" · "+p.skipped.size()+" exceptions");if(p.stopConnected)stop+=" · Stop on connection";
             if(p.until!=0)stop+=" · Ends "+LocalDate.ofEpochDay(p.until);
-            confirm("Repeat automatic calls?",p.number+"\n"+p.repeats()+" · "+stop+"\nFirst call "+day(p.due)+" at "+time(p.due)+"\nCarrier rates may apply.","Schedule",()->commitPlan(p,old));
+            confirm(p.unit==Plan.ONCE?"Enable restored call?":"Repeat automatic calls?",p.number+"\n"+p.repeats()+" · "+stop+"\nFirst call "+day(p.due)+" at "+time(p.due)+"\nCarrier rates may apply.","Schedule",()->commitPlan(p,old));
         }else commitPlan(p,old);
     }
     void commitPlan(Plan p,Plan old){
@@ -840,11 +914,294 @@ public final class MainActivity extends Activity {
         try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}
         catch(ActivityNotFoundException e){message("No browser available.");}
     }
+    TextView countdown;
+    long nextTick;
+    final Runnable ticker=new Runnable(){
+        public void run(){
+            if(!resumed||page!=0||tab!=0||countdown==null||countdown.getWindowToken()==null)return;
+            long sec=Math.max(0,(nextTick-System.currentTimeMillis()+999)/1000);
+            countdown.setText(sec==0?"Due now":String.format(Locale.ROOT,"%02d:%02d",sec/60,sec%60));
+            handler.postDelayed(this,1000);
+        }
+    };
+    long shownEnd;
+    void completedMorning(){
+        JSONArray events=store.history();
+        JSONObject last=events.optJSONObject(events.length()-1);
+        if(last==null||System.currentTimeMillis()-last.optLong("at")>900000)return;
+        Plan past=Store.decode(last.optString("plan"));
+        if(past==null||past.unit!=Plan.WAKE||past.number.isEmpty())return;
+        Plan next=store.get(past.id);
+        if(next!=null&&(!next.enabled||next.due==past.due))return;
+        String detail=last.optString("status");
+        if(next!=null&&next.enabled)detail+="\nNext · "+day(next.due)+" at "+time(next.due);
+        LinearLayout done=card(body);
+        row(done,CHECK,"Morning finished",detail,CHEVRON,()->{tab=1;render(false);});
+        if(shownEnd!=last.optLong("at")){shownEnd=last.optLong("at");Motion.enter(done,d(15));}
+        space(body,14);
+    }
+    void live(Plan p){
+        FrameLayout sky=new FrameLayout(this);sky.setBackground(shape(c.wash,26,0));sky.setClipToOutline(true);
+        Horizon art=new Horizon(this);art.progress=(float)p.used/p.limit;
+        if(android.animation.ValueAnimator.areAnimatorsEnabled()){
+            android.animation.ValueAnimator rise=android.animation.ValueAnimator.ofFloat((p.used-1f)/p.limit,art.progress);
+            rise.setDuration(520);rise.setInterpolator(Motion.EASE);
+            rise.addUpdateListener(v->{art.progress=(float)v.getAnimatedValue();art.invalidate();});rise.start();
+        }
+        sky.addView(art,new FrameLayout.LayoutParams(W,W));
+        LinearLayout words=box(false);pad(words,18,17);
+        TextView tag=text("NEXT ATTEMPT   ·   "+(p.used+1)+" / "+p.limit,12,680,c.ink);tag.setLetterSpacing(.065f);words.addView(tag);
+        space(words,5);countdown=text("",37,660,c.ink);words.addView(countdown);nextTick=p.due;
+        words.addView(text(time(p.due),16,570,c.ink));sky.addView(words,new FrameLayout.LayoutParams(W,H));
+        body.addView(sky,lp(W,d(Math.max(172,128*getResources().getConfiguration().fontScale))));
+        handler.removeCallbacks(ticker);countdown.post(ticker);space(body,10);
+        LinearLayout controls=card(body);
+        StringBuilder upcoming=new StringBuilder();
+        long slot=p.due;
+        for(int i=p.used;i<p.limit&&i<p.used+3;i++){
+            if(i>p.used)upcoming.append("  ›  ");
+            upcoming.append(time(slot));slot+=p.gapMinutes(i+1)*60000L;
+        }
+        if(p.limit-p.used>3)upcoming.append("  …");
+        row(controls,p.auto?PHONE:BELL,p.name(),upcoming.toString(),CHEVRON,()->timeline(p));
+        rule(controls);LinearLayout buttons=box(true);pad(buttons,10,10);
+        buttons.addView(button("Delay",null,false,()->moveOne(p)),weight());gap(buttons,8);
+        buttons.addView(button("Stop retries",null,true,()->engine.stop(p.id,p.due,"Retries stopped")),new LinearLayout.LayoutParams(0,H,1.4f));
+        controls.addView(buttons);space(body,16);
+    }
+    void timeline(Plan plan){
+        Plan p=Store.decode(Store.encode(plan));
+        LinearLayout panel=panel("All attempts");
+        long ts=p.due;
+        description(panel,weekdays(p.days)+"  ·  "+p.spacing());
+        for(int i=p.used;i<p.limit;i++){
+            if(i>p.used)rule(panel);
+            row(panel,i==p.used?CLOCK:null,time(ts),"Attempt "+(i+1)+" of "+p.limit,null,null);
+            ts+=p.gapMinutes(i+1)*60000L;
+        }show();
+    }
+    void moveOne(Plan p){
+        ZoneId z=p.zone();LocalDateTime start=Plan.local(p.due,z);
+        TimePickerDialog picker=new TimePickerDialog(this,dialogStyle(),(v,h,m)->{
+            long to=Plan.millis(start.toLocalDate().atTime(h,m),z);
+            if(!p.canMove(to,System.currentTimeMillis(),z)){
+                message(p.retrying()?"Delay this attempt without crossing midnight.":"Choose a future time before the following occurrence.");return;
+            }
+            Plan changed=Store.decode(Store.encode(p));changed.moveTo(to);
+            String end=p.unit==Plan.WAKE?"\nLast attempt "+inZone(changed.lastAttempt(to),z):"";
+            confirm("Move this occurrence?",p.name()+"\n"+inZone(p.due,z)+"  →  "+inZone(to,z)+end+
+                "\n"+z.getId()+" · Regular times stay the same.","Move",()->{
+                if(!canSave(changed))return;
+                commitPlan(changed,p);
+                if(changed.retrying()&&page==0)engine.retryNotice(changed);
+            });
+        },start.getHour(),start.getMinute(),android.text.format.DateFormat.is24HourFormat(this));
+        picker.setTitle((p.retrying()?"Delay until":"Next time only")+" · "+z.getId());picker.show();
+    }
+    String inZone(long ts,ZoneId z){
+        java.text.DateFormat f=android.text.format.DateFormat.getTimeFormat(this);
+        f.setTimeZone(TimeZone.getTimeZone(z));return f.format(new Date(ts));
+    }
+    void chooseZone(){
+        capture();LinearLayout l=panel("Time zone");
+        row(l,SYSTEM,"Follow phone",ZoneId.systemDefault().getId(),draft.fixedZone.isEmpty()?CHECK:null,()->setZone(""));
+        row(l,CLOCK,"Keep current zone",ZoneId.systemDefault().getId(),null,()->setZone(ZoneId.systemDefault().getId()));
+        EditText find=input("Find a city or time zone","",InputType.TYPE_CLASS_TEXT,64);
+        find.setBackground(shape(c.raised,15,0));l.addView(find);
+        LinearLayout results=box(false);l.addView(results);
+        TreeSet<String> zones=new TreeSet<>(ZoneId.getAvailableZoneIds());
+        Runnable refresh=()->{
+            results.removeAllViews();String q=value(find).toLowerCase(Locale.ROOT).replace(' ','_');
+            int n=0;
+            for(String id:zones)if((id.contains("/")||id.equals("UTC"))&&id.toLowerCase(Locale.ROOT).contains(q)){
+                long when=Plan.millis(Plan.local(selected,zone),ZoneId.of(id));
+                String local=Plan.local(when,ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("MMM d"))+" · "+inZone(when,ZoneId.systemDefault())+" on phone";
+                row(results,null,id.replace('_',' '),local,id.equals(draft.fixedZone)?CHECK:null,()->setZone(id));
+                if(++n==12)break;
+            }
+            if(n==0)description(results,"No matching zones");
+        };
+        find.addTextChangedListener(new TextWatcher(){
+            public void afterTextChanged(Editable e){refresh.run();}
+            public void beforeTextChanged(CharSequence s,int a,int b,int c){}
+            public void onTextChanged(CharSequence s,int a,int b,int c){}
+        });refresh.run();show();
+    }
+    void setZone(String id){
+        LocalDateTime wall=Plan.local(selected,zone);draft.fixedZone=id;
+        selected=Plan.millis(wall,draft.zone());close();render(true);
+    }
+    void grouping(JSONArray h,Map<String,List<JSONObject>> groups){
+        for(int i=h.length()-1;i>=0;i--){
+            JSONObject o=h.optJSONObject(i);if(o==null)continue;
+            Plan p=Store.decode(o.optString("plan"));boolean err=o.optBoolean("error");
+            if(p==null||!matches(p)||filter==1&&err||filter==2&&!err)continue;
+            String key=p.unit==Plan.WAKE?"w"+p.id+"/"+(p.session>0?p.session:p.due):"e"+i;
+            groups.computeIfAbsent(key,k->new ArrayList<>()).add(o);
+        }
+    }
+    String eventLabel(JSONObject o){
+        return day(o.optLong("at"))+" · "+time(o.optLong("at"))+"\n"+o.optString("status");
+    }
+    void sessionHistory(List<JSONObject> events,Plan p){
+        LinearLayout l=panel(p.name());
+        Plan future=store.get(p.id);
+        description(l,(p.sim.isEmpty()?"Phone default":p.sim)+(future!=null&&future.enabled?
+            "\nNext · "+day(future.due)+" at "+time(future.due):""));
+        for(int i=events.size()-1;i>=0;i--){
+            JSONObject o=events.get(i);
+            Plan snapshot=Store.decode(o.optString("plan"));
+            row(l,o.optBoolean("error")?INFO:CLOCK,time(o.optLong("at")),o.optString("status"),CHEVRON,
+                ()->{close();historyItem(snapshot,o.optString("status"),o.optLong("at"));});
+            if(i!=0)rule(l);
+        }
+        rule(l);runRow(l,p);l.addView(button("Schedule again",null,true,()->{close();duplicate(p);}),lp(W,H));show();
+    }
+    void readiness(){
+        LinearLayout l=panel("Readiness check");
+        List<Plan> enabled=new ArrayList<>();
+        for(Plan p:store.list())if(p.enabled&&!p.number.isEmpty())enabled.add(p);
+        NotificationManager nm=engine.nm;
+        description(l,enabled.isEmpty()?"No active schedules":enabled.size()+" active · Next "+day(enabled.get(0).due)+" at "+time(enabled.get(0).due));
+        row(l,CLOCK,"Exact alarms",engine.exact()?"Allowed":"Enable Alarms & reminders",engine.exact()?CHECK:CHEVRON,this::exactPermission);
+        rule(l);row(l,BELL,"Notifications",engine.notifications()?"Allowed":"Enable notifications",engine.notifications()?CHECK:CHEVRON,this::notificationPermission);
+        if(enabled.stream().anyMatch(x->x.auto)){
+            rule(l);row(l,PHONE,"Phone",engine.phone()?"Calling allowed":"Check line and access",engine.phone()?CHECK:CHEVRON,this::phonePermission);
+        }
+        for(Plan p:enabled){
+            ArrayList<String> flags=new ArrayList<>();
+            if(p.auto&&engine.phone()){
+                if(engine.accounts().isEmpty())flags.add("No calling line");
+                else if(p.account.isEmpty()&&needsLine())flags.add("Select a SIM");
+                else if(!p.account.isEmpty()&&engine.accounts().stream().noneMatch(a->engine.key(a).equals(p.account)))flags.add("SIM unavailable");
+            }
+            if(p.auto&&p.stopConnected&&!engine.logAccess())flags.add("Check Call Log");
+            String ch=p.auto?"retries":"reminder"+(p.sound?"S":"")+(p.vibrate?"V":"");
+            NotificationChannel nc=nm.getNotificationChannel(ch);
+            if((!p.auto||p.unit==Plan.WAKE||p.unit==Plan.MINUTE)&&nc!=null){
+                if(nc.getImportance()==0)flags.add("Channel blocked");
+                else if(!p.auto&&p.sound&&nc.getSound()==null)flags.add("Channel muted");
+            }
+            rule(l);row(l,flags.isEmpty()?CHECK:INFO,p.name(),flags.isEmpty()?"No issues detected":String.join(" · ",flags),CHEVRON,()->{close();edit(p);});
+        }
+        description(l,"Network service and battery restrictions can still affect delivery.");
+        l.addView(button("Test reminder · 15 sec",null,true,()->{close();test(false);}),lp(W,H));show();
+    }
+    void widget(){
+        android.appwidget.AppWidgetManager manager=android.appwidget.AppWidgetManager.getInstance(this);
+        if(manager==null||!manager.isRequestPinAppWidgetSupported()||
+            !manager.requestPinAppWidget(new ComponentName(this,ScheduleWidget.class),null,null))
+            message("Long-press Home and choose Widgets → Call Scheduler.");
+    }
+    void privacy(){
+        if(engine.privateMode())getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if(Build.VERSION.SDK_INT>=33)setRecentsScreenshotEnabled(!engine.privateMode());
+    }
+    void privacyChanged(){
+        boolean on=!engine.privateMode();
+        prefs.edit().putBoolean("privacy",on).commit();privacy();
+        if(on){
+            engine.nm.cancelAll();
+            for(Plan p:store.list())if(p.retrying()||p.enabled&&p.unit==Plan.MINUTE&&p.dialedAt>0)engine.retryNotice(p);
+        }
+        ScheduleWidget.refresh(this);
+    }
+    void templates(){
+        LinearLayout l=panel("Templates");int count=0;
+        for(String key:new TreeSet<>(prefs.getAll().keySet()))if(key.startsWith("template.")){
+            Plan p=Store.decode(prefs.getString(key,null));if(p==null)continue;
+            if(count++>0)rule(l);
+            LinearLayout r=row(l,PRESET,key.substring(9),p.repeats()+" · "+inZone(p.anchor,p.zone()),null,null);
+            r.addView(tool(TRASH,"Remove template",()->confirm("Remove template?",key.substring(9),"Remove",()->{
+                prefs.edit().remove(key).apply();templates();
+            })));
+            touch(r,0,17,0,()->{close();duplicate(p);});
+        }
+        if(count==0)description(l,"Open a saved schedule’s menu and choose Save as template. Templates include the contact and timing.");
+        show();
+    }
+    void saveTemplate(Plan p){
+        LinearLayout l=panel("Save as template");
+        EditText title=input("Template name",p.title,InputType.TYPE_CLASS_TEXT,50);
+        title.setBackground(shape(c.raised,15,0));l.addView(title);description(l,"Includes the contact, time and preferences. Excludes past attempts and exceptions.");
+        l.addView(button("Save template",null,true,()->{
+            String key="template."+value(title);
+            if(value(title).isEmpty()||prefs.contains(key)){title.setError("Choose a unique name");return;}
+            Plan copy=Store.decode(Store.encode(p));copy.skipped.clear();copy.until=0;copy.due=copy.anchor;
+            prefs.edit().putString(key,Store.encode(copy)).apply();close();message("Template saved");
+        }),lp(W,H));show();
+    }
+    void backups(){
+        LinearLayout l=panel("Schedules");
+        description(l,"Backups contain readable numbers, notes and times. Choose a private location. History, templates and SIM identifiers are excluded.");
+        row(l,OPEN,"Export schedules","Select schedules to save as JSON",CHEVRON,this::selectExport);
+        rule(l);row(l,RESTORE,"Restore schedules","Add paused copies",CHEVRON,()->{
+            close();
+            try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),82);}
+            catch(ActivityNotFoundException e){message("No document picker available");}
+        });show();
+    }
+    void selectExport(){
+        List<Plan> plans=store.list();plans.removeIf(p->p.number.isEmpty());
+        if(plans.isEmpty()){message("No saved schedules");return;}
+        LinearLayout l=panel("Export schedules");
+        description(l,"Choose what to include. The file contains readable contact details and notes.");
+        Set<Integer> selectedIds=new LinkedHashSet<>();
+        for(Plan p:plans){
+            if(!selectedIds.isEmpty())rule(l);
+            selectedIds.add(p.id);
+            toggle(l,p.name(),p.number+" · "+time(p.due),true,()->{if(!selectedIds.remove(p.id))selectedIds.add(p.id);});
+        }
+        space(l,12);
+        l.addView(button("Choose file",OPEN,true,()->{
+            if(selectedIds.isEmpty()){message("Choose at least one schedule");return;}
+            exportIds=selectedIds.stream().mapToInt(Integer::intValue).toArray();
+            close();
+            try{startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE,"Call-Scheduler-"+LocalDate.now()+".json"),81);}
+            catch(ActivityNotFoundException e){message("No document picker available");}
+        }),lp(W,H));show();
+    }
+    void transfer(Uri uri,boolean exporting){
+        if(!"content".equals(uri.getScheme())){message("Choose a document provider.");return;}
+        new Thread(()->{
+            try{
+                if(exporting){
+                    List<Plan> chosen=new ArrayList<>();
+                    if(exportIds!=null)for(int id:exportIds){
+                        Plan p=store.get(id);if(p!=null)chosen.add(p);
+                    }
+                    if(chosen.isEmpty())throw new java.io.IOException();
+                    String raw=Archive.export(chosen);
+                    try(java.io.OutputStream out=getContentResolver().openOutputStream(uri,"wt")){out.write(raw.getBytes("UTF-8"));}
+                    runOnUiThread(()->message("Schedules exported"));
+                }else{
+                    List<Plan> items;
+                    try(java.io.InputStream in=getContentResolver().openInputStream(uri)){items=Archive.read(in);}
+                    runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())confirm("Restore "+items.size()+(items.size()==1?" schedule?":" schedules?"),
+                        "Copies start paused. Review numbers, times and SIMs before saving. Existing schedules stay in place.","Restore",()->{
+                            SharedPreferences.Editor batch=prefs.edit();int id=prefs.getInt("next",100);
+                            for(Plan p:items){p.id=id++;batch.putString("plan"+p.id,Store.encode(p));}
+                            if(!batch.putInt("next",id).commit()){message("Storage unavailable");return;}
+                            tab=0;home();message("Restored paused copies");
+                        });});
+                }
+            }catch(Exception|StackOverflowError e){runOnUiThread(()->message(exporting?"Couldn’t export schedules":"Invalid or incompatible backup"));}
+        }).start();
+    }
     void settings(){
         space(body,8);
         LinearLayout look=card(body);
         row(look,PALETTE,"Appearance",(sun?"Daybreak":"Classic")+" · "+theme.label,CHEVRON,()->go(3));
         rule(look);row(look,NOTE,"Quick guide",null,CHEVRON,()->go(5));
+        heading("Daily tools");
+        LinearLayout tools=card(body);
+        row(tools,ACTIVITY,"Readiness check","Alarms, SIM and alerts",CHEVRON,this::readiness);
+        rule(tools);row(tools,PRESET,"Templates",null,CHEVRON,this::templates);
+        rule(tools);row(tools,APPS,"Home screen widget",null,PLUS,this::widget);
+        rule(tools);row(tools,RESTORE,"Backup and restore",null,CHEVRON,this::backups);
+        rule(tools);toggle(tools,"Privacy mode","Hide details in alerts, widgets and Recents. Clears current alerts and blocks screenshots.",engine.privateMode(),this::privacyChanged);
         heading("Access");
         LinearLayout access=card(body);
         if(engine.voice()){
@@ -868,14 +1225,14 @@ public final class MainActivity extends Activity {
             rule(s);row(s,REFRESH,"Test repeat","Two reminders, one minute apart",CHEVRON,()->{close();test(true);});
             show();
         });
-        rule(l);row(l,INFO,"About & GitHub","Call Scheduler · 1.3.0",CHEVRON,()->go(6));
+        rule(l);row(l,INFO,"About & GitHub","Call Scheduler · 1.4.0",CHEVRON,()->go(6));
     }
     void identity(){
         LinearLayout banner=box(true);banner.setBackground(shape(c.wash,26,0));pad(banner,17,19);
         ImageView mark=new ImageView(this);mark.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
         banner.addView(mark,lp(d(68),d(68)));gap(banner,12);LinearLayout copy=box(false);
         copy.addView(text("Call Scheduler",21,650,c.ink));space(copy,5);
-        copy.addView(text("Version 1.3.0",14,510,c.muted));banner.addView(copy,weight());body.addView(banner);
+        copy.addView(text("Version 1.4.0",14,510,c.muted));banner.addView(copy,weight());body.addView(banner);
     }
     void about(){
         space(body,10);identity();heading("Project");
@@ -912,12 +1269,15 @@ public final class MainActivity extends Activity {
         sample.addView(text("Wake-up  ·  Growing gaps",13,480,c.muted));body.addView(sample);
         heading("Scheduling");LinearLayout basics=card(body);
         help(basics,PHONE,"Schedule a call","Tap +, pick a contact or type a number, then choose a future date and time. Select a SIM for unattended calls. Auto call asks Android to dial. Reminders wait for you to act.");
-        help(basics,BOLT,"Run now","Tap Run now in the editor, a schedule’s menu or a History entry. Reminders appear immediately. For a call, check the number and SIM, then tap Call now. This runs once without saving edits, starting retries or changing your schedule.");
+        help(basics,BOLT,"Run now","Tap Run now in the editor, a schedule’s menu or a History entry. Reminders appear immediately. For a call, check the number and SIM, then tap Call now. A single run leaves your schedule alone. Count as first try replaces the upcoming attempt.");
         help(basics,REFRESH,"Repeat and limits","Open Repeat. Choose a frequency and use − or + to change it. Tap a number to type. The first call counts toward the limit. Apply repeat returns to your draft. Back discards changes on this page.");
         help(basics,BELL,"Wake-up calls","Pick Wake-up and choose a single morning or weekdays. Fixed uses the same gap each time. Growing uses 2, 3, 5 and then 10 minutes between attempts. Each selected morning starts fresh.");
         help(basics,STOP,"Stop early","Tap Stop retries in the notification or on the schedule. Stop on connection checks Call Log before the next try. Voicemail may count. Missing records or a busy phone stop wake-up retries as a precaution.");
         help(basics,CALENDAR,"Skip dates","For recurring mornings, use Exceptions to skip specific dates. Tap an exclusion to remove it. Skip next morning on the home screen skips one session. Pause suspends all sessions.");
         heading("Controls");LinearLayout extras=card(body);
+        help(extras,ACTIVITY,"Live routines","Use Delay or Stop retries on the countdown. Run now within 30 minutes of a saved routine to count an early first try. Open a morning in History to see each attempt.");
+        help(extras,PRESET,"Daily tools","Save templates or move one occurrence from the schedule menu. Settings includes a readiness check, widget, privacy and schedule backups. Restored copies stay paused until reviewed.");
+        help(extras,SYSTEM,"Travel","In Advanced options choose Follow phone or keep a specific time zone. Changing the zone keeps the editor’s clock time. Review the local time before saving.");
         help(extras,SLIDERS,"Advanced options","Choose busy-call handling, a numeric extension, speakerphone or a timer. The timer alerts from dialing. End calls yourself. Reminder sound and vibration also depend on Android settings.");
         help(extras,CLOCK,"Missed a reminder?","Check notifications and exact alarms in Settings. Review background restrictions and try Test alarms. Open the app again after a force stop. Calls over 90 seconds late are skipped.");
         help(extras,RESTORE,"History and privacy","Dial requested means the phone received the request. It does not confirm an answer. Clear history leaves schedules intact. Call Log access is optional and only used for connection checks.");
@@ -1010,7 +1370,7 @@ public final class MainActivity extends Activity {
     }
     void close(){if(sheet!=null)sheet.dismiss();sheet=null;}
     LinearLayout panel(String title){
-        capture();keyboardOff();close();sheet=new Dialog(this,dialogStyle());sheet.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        capture();keyboardOff();close();sheet=new Dialog(this,dialogStyle());if(engine.privateMode())sheet.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);sheet.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout l=box(false);pad(l,18,18);l.setBackground(shape(c.surface,23,c.border));
         LinearLayout top=box(true);TextView h=text(title,21,620,c.ink);h.setMaxLines(2);h.setEllipsize(TextUtils.TruncateAt.END);top.addView(h,weight());
         top.addView(tool(CLOSE,"Close",this::close));l.addView(top);space(l,8);

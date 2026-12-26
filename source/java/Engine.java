@@ -99,9 +99,11 @@ final class Engine {
     }
     void restore(){
         long now=System.currentTimeMillis();
-        for(Plan p:store.list())if(p.enabled){
-            if(p.due<now-60000&&p.unit==Plan.WAKE)stop(p.id,p.due,"Missed wake-up window");
-            else if(p.due<now-60000)finish(p,"Missed while unavailable",true);
+        for(Plan p:store.list()){
+            if(p.follow(ZoneId.systemDefault())||!store.prefs.getString("plan"+p.id,"").contains("\"lastZone\""))store.save(p);
+            if(!p.enabled)continue;
+            if(p.due<now-90000&&p.unit==Plan.WAKE)stop(p.id,p.due,"Missed wake-up window");
+            else if(p.due<now-90000)finish(p,"Missed while unavailable",true);
             else if(arm(p)&&p.retrying())retryNotice(p);
         }
     }
@@ -111,7 +113,7 @@ final class Engine {
         cancel(id);
         if(!p.number.isEmpty())store.log(p,reason,false);
         if(p.unit==Plan.WAKE){
-            p.skipSession(System.currentTimeMillis(),ZoneId.systemDefault());
+            p.skipSession(System.currentTimeMillis(),p.zone());
             if(!p.enabled)store.remove(id);
             else if(!store.save(p)||!arm(p)){p.enabled=false;store.save(p);}
         }else{p.enabled=false;p.dialedAt=0;store.save(p);}
@@ -128,7 +130,7 @@ final class Engine {
             String at=android.text.format.DateFormat.getTimeFormat(c).format(new Date(p.due));
             String info="Next at "+at+(p.limit==0?"":" · "+(p.limit-p.used)+" left");
             Notification n=new Notification.Builder(c,"retries").setSmallIcon(R.drawable.notice)
-                    .setContentTitle(p.name()).setContentText(info).setOngoing(true).setOnlyAlertOnce(true)
+                    .setContentTitle(privateMode()?"Wake-up routine":p.name()).setContentText(info).setOngoing(true).setOnlyAlertOnce(true)
                     .setVisibility(Notification.VISIBILITY_PRIVATE)
                     .setContentIntent(PendingIntent.getActivity(c,0,new Intent(c,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),FLAGS))
                     .addAction(new Notification.Action.Builder(null,p.unit==Plan.WAKE?"Stop retries":"Pause repeats",
@@ -137,9 +139,15 @@ final class Engine {
         }catch(RuntimeException ignored){}
     }
     void finish(Plan p,String status,boolean error){
+        if(p.unit==Plan.WAKE){
+            if(p.session==0)p.session=p.due;
+            if(p.used+1>=p.limit)status+=" · Routine complete";
+            else if(!Plan.local(p.retryAt(System.currentTimeMillis()),p.zone()).toLocalDate().equals(Plan.local(p.due,p.zone()).toLocalDate()))status+=" · Stopped before midnight";
+            else if(System.currentTimeMillis()>p.due+1000L)status+=" · Late, gap preserved";
+        }
         if(!p.number.isEmpty())store.log(p,status,error);
         p.result=status;
-        p.advance(System.currentTimeMillis(),ZoneId.systemDefault());
+        p.advance(System.currentTimeMillis(),p.zone());
         if(p.due==0){store.remove(p.id);nm.cancel("retry",p.id);}
         else if(!store.save(p)||!arm(p)){
             p.enabled=false;store.save(p);notice(p,"Repeat paused","Check Alarms & reminders access.",false,true);
@@ -153,7 +161,7 @@ final class Engine {
         if(p==null||!p.enabled||p.due!=stamp)return;
         if(stamp>now+1000){arm(p);return;}
         if(now-stamp>90000){if(p.unit==Plan.WAKE)stop(id,stamp,"Missed wake-up window");else finish(p,"Too late to dial safely",true);return;}
-        if(p.skipped(stamp,ZoneId.systemDefault())){stop(id,stamp,"Exception date");return;}
+        if(p.skipped(stamp,p.zone())){stop(id,stamp,"Exception date");return;}
         if(p.auto&&p.unit==Plan.WAKE){
             try{
                 if(!phone()||!notifications()){stop(id,stamp,"Check app permissions");return;}
@@ -183,7 +191,7 @@ final class Engine {
             if(busy()){
                 if(p.conflict==1 && p.deferrals<3){
                     long later=now+300000;
-                    if(p.until==0||Plan.local(later,ZoneId.systemDefault()).toLocalDate().toEpochDay()<=p.until){
+                    if(p.until==0||Plan.local(later,p.zone()).toLocalDate().toEpochDay()<=p.until){
                         p.due=later;p.deferrals++;p.enabled=true;
                         if(store.save(p)&&arm(p)){store.log(p,"Busy · snoozed 5 min",false);return;}
                     }
@@ -196,6 +204,24 @@ final class Engine {
             String reason=dial(p);
             finish(p,reason==null?"Dial requested":reason,reason!=null);
         }catch(RuntimeException e){finish(p,"Android blocked the request",true);}
+    }
+    boolean privateMode(){return store.prefs.getBoolean("privacy",false);}
+    String countNow(Plan shown,Plan once){
+        Plan p=store.get(shown.id);
+        if(p==null||!Store.encode(p).equals(Store.encode(shown))||!p.canCount(System.currentTimeMillis()))
+            return "Schedule changed. Check the next call.";
+        if(!once.number.equals(p.number)||once.auto!=p.auto||!once.ext.equals(p.ext))return "Review the schedule first";
+        if(!exact()||!notifications())return "Check alarm and notification access";
+        String error=null;
+        try{
+            once.id=store.newId();
+            if(once.auto)error=dial(once);
+            else if(!notice(once,once.name(),once.note.isEmpty()?"Call reminder":once.note,true,false))error="Check notification settings";
+        }catch(RuntimeException e){error="Android blocked the request";}
+        if(error!=null)return error;
+        p.dialedAt=once.dialedAt;
+        finish(p,once.auto?"Early · Dial requested":"Early · Reminder sent",false);
+        return null;
     }
     String runNow(Plan once){
         once.id=store.newId();
@@ -257,7 +283,7 @@ final class Engine {
         store.prefs.edit().remove(key).commit();nm.cancel(p.id);
         if("later".equals(i.getAction())){
             p.id=store.newId();p.enabled=true;p.auto=false;p.unit=0;p.skipped.clear();p.gradual=false;p.stopConnected=false;p.used=p.limit=0;p.until=0;
-            p.due=p.anchor=System.currentTimeMillis()+300000;
+            p.movedFrom=p.session=0;p.due=p.anchor=System.currentTimeMillis()+300000;
             if(store.save(p)&&arm(p))store.log(p,"Snoozed 5 min",false);
             else{store.remove(p.id);notice(p,"Couldn’t snooze","Allow Alarms & reminders.",false,true);}
         }else{
@@ -270,6 +296,10 @@ final class Engine {
     boolean notice(Plan p,String title,String body,boolean reminder,boolean alert){
         if(!notifications())return false;
         try{
+            if(privateMode()){
+                title="Call Scheduler";
+                body=reminder?"Reminder ready":alert?"Open the app for details":"Activity updated";
+            }
             boolean sound=alert||(reminder&&p.sound),vibrate=alert||(reminder&&p.vibrate);
             String channel=(alert||reminder)?"reminder"+(sound?"S":"")+(vibrate?"V":""):"notes";
             NotificationChannel nc=new NotificationChannel(channel,(alert||reminder)?

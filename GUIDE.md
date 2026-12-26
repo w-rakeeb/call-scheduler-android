@@ -2,7 +2,7 @@
 
 [Download the APK](https://github.com/w-rakeeb/call-scheduler-android/releases/latest/download/Call-Scheduler.apk) · [Project home](README.md) · [Interactive tour](https://call-scheduler-android.vercel.app/#tour) · [Support](SUPPORT.md)
 
-[Run now](#run-now) · [Schedule](#schedule-a-call-or-reminder) · [Wake-up calls](#wake-up-calls) · [Other repeats](#other-repeats) · [Permissions](#permissions-and-privacy)
+[Run now](#run-now) · [Schedule](#schedule-a-call-or-reminder) · [Wake-up calls](#wake-up-calls) · [Other repeats](#other-repeats) · [Daily tools](#daily-tools) · [Backups](#backup-and-restore) · [Permissions](#permissions-and-privacy)
 
 ## First run
 
@@ -17,7 +17,8 @@ Open the editor, a saved schedule’s **⋯** menu, or a **History** entry. Tap 
 - **Reminder** posts one notification immediately. Use its actions to call or snooze for five minutes.
 - **Auto call** shows the number and line. Choose a SIM if prompted, then tap **Call now** to dial once. Cancel to leave the phone idle. Usual carrier rates apply.
 - In the editor, Run now uses the current number, note and settings, including unsaved changes. It leaves the draft open. Use **Schedule call**, **Set reminder** or **Save changes** separately to save it.
-- A manual run never starts a repeat series, resumes a paused schedule or consumes a retry. The next scheduled time stays in place. Pause or stop an existing routine separately if you want to cancel it.
+- For the first attempt of an enabled wake-up routine due within 30 minutes on the same day, a matching number, extension and mode bring up a choice. **Call once** or **Send once** leaves the routine intact. **Count as first try** replaces its first attempt once Android accepts the dial request or reminder. This choice returns you to the schedule.
+- For example, at **6:58 AM**, counting a 7:00 AM first try keeps the next attempt at **7:02 AM**. A rejected request leaves the original attempt in place. [See the choices](docs/screenshots/early.png).
 - History shows the result of the request. A dial request does not confirm that someone answered.
 
 ## Schedule a call or reminder
@@ -49,6 +50,12 @@ Growing gaps are 2, 3, 5, then 10 minutes. Later gaps stay at 10 minutes. A seri
 - **Stop on connection** checks the previous outgoing call before retrying. A positive logged duration stops retries, including possible voicemail. A zero-second entry can trigger a retry. If records cannot be checked, retries stop as a precaution. The app cannot determine whether someone is awake.
 - If another call is in progress when a wake-up attempt is due, this morning’s series stops. To suspend all future sessions, tap **Pause**.
 
+## Live routines
+
+Tap the preview in the repeat editor to inspect all attempts. During a routine, the countdown shows the next time and attempt number. Tap the name to see remaining times. **Delay** moves the next attempt later and shifts the remaining attempts that morning. The last attempt must fit before midnight. **Stop retries** keeps the next scheduled morning. The completion card shows the outcome and the next active date when available.
+
+A late attempt can push back the next retry to protect the gap. A wake-up alarm over 90 seconds late ends that session. Open **History** and tap a morning to review the individual results. A dial request alone cannot confirm a connection.
+
 ## Other repeats
 
 Choose **Repeat → Repeat**, then pick minutes, hours, days, weeks, months or selected weekdays. Tap the minus and plus controls, or type a value in the middle. The first occurrence counts toward the total. Turn **Limit repeats** off to remove the count limit. If an end date is set, the schedule stops when either condition is reached. The end date is inclusive.
@@ -63,6 +70,22 @@ Minute and hour intervals use elapsed time. Day, week and month schedules use th
 | If already on a call | For regular auto calls, skip, notify or snooze for five minutes up to three times. Wake-up calls stop for that morning. |
 | Call timer | Select minutes and seconds from dialing. This is a notification only. Hang up in the phone app. |
 | Sound and vibration | Choose how reminders alert you. Android notification channel settings and Do Not Disturb still apply. |
+
+## Daily tools
+
+- **Readiness check** in Settings checks alarms and notifications, the selected calling line and optional permissions used by active schedules. Test a reminder before relying on a new setup. Network service and manufacturer battery limits can still affect delivery.
+- **Home screen widget** in Settings opens the launcher’s pinning prompt where available. Tap the widget to open schedules. The button pauses the next schedule or stops the rest of an active wake-up routine.
+- **Move next only** in a repeating schedule’s menu changes one time on the same date. The following regular occurrence keeps its time. A move cannot cross the next occurrence.
+- **Save as template** stores the contact, timing and settings. Open the bookmark or **Settings → Templates** to start a fresh draft. Review the date and line before saving. **Duplicate** also keeps the clock time, weekdays and applicable end date.
+- **Advanced options → Time zone** lets the schedule follow your phone or stay tied to a city. Changing this option keeps the time you entered. Check the phone’s local time before saving. Minute and hour intervals use elapsed time.
+- **Privacy mode** clears current alerts, hides identifying details in notifications and the widget, and prevents screenshots and Recents previews. It leaves schedules readable inside the app.
+
+## Backup and restore
+
+1. Open **Settings → Backup and restore → Export schedules**. Turn off any schedules you want to leave out, tap **Choose file** and save the JSON file somewhere private.
+2. The file includes readable phone numbers, notes, times and repeat settings. It excludes History, templates and SIM identifiers. A running wake-up routine exports its usual start time.
+3. On the destination phone choose **Restore schedules** and select the file. Confirm the number of copies. All imported schedules start paused. Existing schedules remain in place, so importing twice creates duplicates.
+4. Open each copy and check the recipient, time zone, date, repeat pattern and SIM before saving. Delete the file when you no longer need it.
 
 ## Manage your schedules
 

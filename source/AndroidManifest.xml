@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.wrakeeb.callscheduler" android:versionCode="4" android:versionName="1.3.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.wrakeeb.callscheduler" android:versionCode="5" android:versionName="1.4.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <uses-feature android:name="android.hardware.telephony" android:required="false"/>
     <uses-feature android:name="android.hardware.telephony.calling" android:required="false"/>
@@ -25,6 +25,10 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
             </intent-filter>
+        </receiver>
+        <receiver android:name=".ScheduleWidget" android:label="Next call" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/schedule_widget"/>
         </receiver>
     </application>
 </manifest>

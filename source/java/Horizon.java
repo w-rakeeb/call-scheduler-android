@@ -9,6 +9,7 @@ final class Horizon extends View {
     final Path path=new Path();
     final Shader skyGradient,glow;
     static final float[] DEPTH={.56f,.32f,.12f};
+    float progress;
     Horizon(MainActivity a){
         super(a);c=a.c;dark=a.dark;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         int sky=Motion.blend(c.surface,c.accent,dark?.07f:.11f);
@@ -17,12 +18,16 @@ final class Horizon extends View {
     }
     @Override protected void onDraw(Canvas g){
         int w=getWidth(),h=getHeight();if(w==0||h==0)return;
+        if(!g.isHardwareAccelerated()){
+            path.reset();float r=getResources().getDisplayMetrics().density*26;
+            path.addRoundRect(0,0,w,h,r,r,Path.Direction.CW);g.clipPath(path);
+        }
         g.scale(w/330f,h/174f);
         p.setShader(skyGradient);
         g.drawRect(0,0,330,174,p);p.setShader(null);
-        float y=108,x=248;
-        p.setShader(glow);
-        g.drawCircle(x,y,110,p);p.setShader(null);
+        float y=108-progress*30,x=248;
+        g.save();g.translate(0,y-108);p.setShader(glow);
+        g.drawCircle(x,108,110,p);p.setShader(null);g.restore();
         p.setStyle(Paint.Style.STROKE);p.setColor((c.accent&0xffffff)|0x55000000);p.setStrokeWidth(.7f);
         for(int i=1;i<4;i++)g.drawCircle(x,y,39+i*15,p);
         p.setStyle(Paint.Style.FILL);p.setColor(Motion.blend(c.accent,Color.WHITE,dark?.23f:.51f));

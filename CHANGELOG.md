@@ -1,5 +1,15 @@
 # Changes
 
+## 1.4.0
+
+Follow a wake-up routine from the new live countdown. See the next attempts, delay one or stop for today. History now groups the morning’s activity so you can see each dial request and why retries ended.
+
+- **Run now** can count as the first try within 30 minutes of a matching routine. A one-off call or reminder remains available.
+- **Move next only** changes one time without shifting future days. Templates keep frequent settings handy.
+- **Readiness check** reviews alarms, alerts, permissions and calling lines. The home screen widget can pause the next schedule or stop retries.
+- **Time zone** follows the phone clock or stays tied to a city. Month-end edits keep the original day, and delayed wake-up attempts preserve spacing.
+- **Privacy mode** hides identifying details in notifications and the widget and blocks screenshots. Export selected schedules to a private JSON file. Restored copies start paused.
+
 ## 1.3.0
 
 - Run a call or reminder once from a draft, a saved schedule or History. Scheduled times and repeat counts stay in place.

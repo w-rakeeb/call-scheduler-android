@@ -153,3 +153,10 @@ dialog::backdrop{background:rgb(9 10 17 / .96)}
 .slides{display:grid;place-items:center}
 .slides img{height:auto;width:min(92vw, calc((100svh - 135px) * .459));border-radius:9% / 4%;border:1px solid #ffffff30}
 @media(max-height:530px){.slides img{width:260px}}
+
+/* Keep the tour preview within reach while browsing the longer list of controls. */
+.tour .feature button{padding-block:clamp(11px,1.1vw,16px)}
+.tour .options{margin-top:24px}
+@media(min-width:741px) and (min-height:780px){.tour .gallery{position:sticky;top:48px}}
+@media(max-width:740px){.tour .feature button{min-height:50px}.tour .feature p{margin-bottom:16px}}
+.viewer-top,.arrows{max-width:100%}

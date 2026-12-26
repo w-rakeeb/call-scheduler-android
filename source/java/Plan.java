@@ -22,7 +22,45 @@ final class Plan {
         return unit!=WAKE||local(start,zone).toLocalDate().equals(local(start+seriesMinutes()*60000L,zone).toLocalDate());
     }
     boolean skipped(long time,ZoneId zone){return unit==WAKE&&skipped.contains(local(time,zone).toLocalDate().toEpochDay());}
-    long dialedAt;
+    long dialedAt, movedFrom, session;
+    String fixedZone="",lastZone=ZoneId.systemDefault().getId();
+    ZoneId zone(){return fixedZone.isEmpty()?ZoneId.systemDefault():ZoneId.of(fixedZone);}
+    // Preserve calendar times across travel. A running series and elapsed intervals stay on their timeline.
+    boolean follow(ZoneId device){
+        if(!fixedZone.isEmpty()||lastZone.equals(device.getId()))return false;
+        ZoneId old=ZoneId.of(lastZone);lastZone=device.getId();
+        if(unit!=MINUTE&&unit!=HOUR){
+            anchor=millis(local(anchor,old),device);
+            if(!retrying()&&due>0)due=millis(local(due,old),device);
+            if(movedFrom>0)movedFrom=millis(local(movedFrom,old),device);
+        }
+        return true;
+    }
+    boolean canCount(long now){
+        return enabled&&unit==WAKE&&used==0&&due>now&&due-now<=1800000L
+            &&local(now,zone()).toLocalDate().equals(local(due,zone()).toLocalDate());
+    }
+    long nextAnchor(long selected,boolean samePattern){
+        if(samePattern&&anchor>0&&due==selected)return anchor;
+        return selected;
+    }
+    long lastAttempt(long first){
+        for(int i=used+1;i<limit;i++)first+=gapMinutes(i)*60000L;
+        return first;
+    }
+    boolean canMove(long to,long now,ZoneId z){
+        if(!enabled||to<=now||due<=now||unit==ONCE||to==due)return false;
+        if(!local(to,z).toLocalDate().equals(local(due,z).toLocalDate()))return false;
+        if(unit==WAKE)return (!retrying()||to>=due)&&local(to,z).toLocalDate().equals(local(lastAttempt(to),z).toLocalDate());
+        long following=next(movedFrom==0?due:movedFrom,z);
+        return following==0||to<following;
+    }
+    void moveTo(long to){if(movedFrom==0)movedFrom=due;due=to;}
+    long retryAt(long now){
+        long base=due;
+        if(now>due+1000L)base=now;
+        return base+gapMinutes(used+1)*60000L;
+    }
     int id,unit,interval=1,days,limit,used,conflict=1,timer,deferrals;
     long due,until,anchor;
     boolean enabled=true,auto=true,speaker,sound=true,vibrate=true;
@@ -43,20 +81,23 @@ final class Plan {
     static long millis(LocalDateTime local,ZoneId zone){return local.atZone(zone).toInstant().toEpochMilli();}
     static LocalDateTime local(long time,ZoneId zone){return Instant.ofEpochMilli(time).atZone(zone).toLocalDateTime();}
     void advance(long now,ZoneId zone){
+        long retry=retryAt(now);
         used++;deferrals=0;
         if(unit==WAKE){
-            long retry=due+gapMinutes(used)*60000L;
             if(used>=limit||retry<=now||!local(retry,zone).toLocalDate().equals(local(due,zone).toLocalDate())){
                 skipSession(now,zone);return;
             }
+            if(session==0)session=due;
             due=retry;enabled=true;return;
         }
-        due=next(Math.max(due,now),zone);
+        due=next(Math.max(movedFrom,Math.max(due,now)),zone);movedFrom=0;
         enabled=due!=0;
     }
     void skipSession(long now,ZoneId zone){
-        long previous=due;used=0;deferrals=0;dialedAt=0;
-        due=days==0?0:next(Math.max(now,previous),zone);
+        long previous=due;
+        used=0;deferrals=0;dialedAt=0;session=0;movedFrom=0;
+        long end=local(previous,zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()-1;
+        due=days==0?0:next(Math.max(now,end),zone);
         enabled=due!=0;
     }
     boolean retrying(){return enabled&&unit==WAKE&&used>0&&used<limit;}

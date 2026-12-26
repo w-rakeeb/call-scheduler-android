@@ -81,6 +81,34 @@ public class PlanTest {
         assert Plan.normalize("+1 (202) 555-0135").equals("+12025550135");
         for(String invalid:new String[]{"","999","911","*123#","555555;100","555555,123","11+2222","1234567890123456"})
             assert Plan.normalize(invalid).isEmpty();
-        System.out.println("PASS: independent instant runs, recurrence, end dates, fixed and growing gaps, exceptions, manual stop, next weekday, daily reset, midnight, limits, missed alarms, leap month, DST and number validation");
+        zone=ZoneId.of("Asia/Dhaka");
+        Plan calendar=new Plan();calendar.unit=Plan.MONTH;
+        for(int year:new int[]{2027,2028}){
+            calendar.anchor=at(year+"-01-31T07:00");
+            calendar.due=calendar.next(calendar.anchor,zone);
+            assert calendar.due==at(year+"-02-"+(year==2027?28:29)+"T07:00");
+            calendar.anchor=calendar.nextAnchor(calendar.due,true);
+            assert calendar.next(calendar.due,zone)==at(year+"-03-31T07:00");
+            assert calendar.nextAnchor(calendar.due+60000,true)==calendar.due+60000;
+        }
+        Plan moved=new Plan();moved.unit=Plan.WAKE;moved.days=127;moved.limit=5;moved.interval=1;
+        moved.anchor=moved.due=at("2026-12-28T07:00");
+        long morning=moved.anchor;
+        assert moved.canCount(morning-120000)&&!moved.canCount(morning-3600000);
+        assert moved.canMove(morning-3600000,morning-7200000,zone);
+        assert !moved.canMove(at("2026-12-28T23:58"),morning-60000,zone);
+        moved.moveTo(morning-3600000);moved.advance(moved.due+61000,zone);
+        assert moved.used==1&&moved.due==morning-3600000+121000&&!moved.canCount(morning-3600000);
+        assert !moved.canMove(moved.due-60000,moved.due-120000,zone);
+        moved.skipSession(morning-3100000,zone);assert moved.due==morning+86400000&&moved.movedFrom==0;
+        moved.unit=Plan.DAY;moved.moveTo(moved.due-3600000);moved.advance(moved.due,zone);
+        assert moved.due==morning+172800000;
+        Plan travel=new Plan();travel.anchor=travel.due=morning;travel.lastZone=zone.getId();travel.unit=Plan.DAY;
+        ZoneId bangkok=ZoneId.of("Asia/Bangkok");
+        assert travel.follow(bangkok)&&Plan.local(travel.due,bangkok).getHour()==7;
+        assert travel.follow(zone)&&travel.due==morning;
+        travel.fixedZone=zone.getId();assert !travel.follow(bangkok)&&travel.due==morning;
+        travel.fixedZone="";travel.unit=Plan.HOUR;assert travel.follow(bangkok)&&travel.due==morning;
+        System.out.println("PASS: calendar edits, early actions, overrides, late retry spacing, travel, independent instant runs, recurrence, end dates, fixed and growing gaps, exceptions, manual stop, next weekday, daily reset, midnight, limits, missed alarms, leap month, DST and number validation");
     }
 }

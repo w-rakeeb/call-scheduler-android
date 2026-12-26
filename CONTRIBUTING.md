@@ -44,7 +44,9 @@ For a manual check without dialing, use a test installation.
 4. Preview a five-attempt **Wake-up** routine at 7 AM. Compare fixed two-minute gaps with growing gaps. Check the start and finish times in the [guide](GUIDE.md#wake-up-calls).
 5. Check Daybreak and Classic with light and dark modes, a narrow screen and larger text.
 
-The official v1.3.0 build was installed on a OnePlus 15 running Android 17. The manual Run now checks used an isolated preview installation with sample data. The call confirmation was canceled before dialing. Carrier behavior, manufacturer power management and other Android versions can vary.
+For a wake-up reminder due within 30 minutes, count the first attempt early. Confirm that the second time stays in place. Stop retries and check the next morning and grouped History. Test a one-time move followed by a note edit, a paused backup restore and notification masking. Use only synthetic data for screenshots and backups.
+
+The v1.4.0 checks used an Android 15 emulator and a OnePlus 15 running Android 17. The isolated test build blocked outgoing calls. No carrier call was placed during these checks. Carrier behavior, manufacturer power management and other Android versions can vary.
 
 ## Proposing a change
 
