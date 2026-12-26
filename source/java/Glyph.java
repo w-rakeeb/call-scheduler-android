@@ -9,7 +9,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 
 final class Glyph extends Drawable {
-    enum Mark { PHONE, CLOCK, PLUS, CALENDAR, NOTE, PERSON, PAUSE, PLAY, BELL,  ACTIVITY, APPS, SYSTEM, DISABLED, SEARCH, CLOSE, REFRESH, BATTERY, CHEVRON,
+    enum Mark { KEYPAD, ERASE, PHONE, CLOCK, PLUS, CALENDAR, NOTE, PERSON, PAUSE, PLAY, BELL,  ACTIVITY, APPS, SYSTEM, DISABLED, SEARCH, CLOSE, REFRESH, BATTERY, CHEVRON,
         BACK, PRESET, SELECT, CHECK, SQUARE, MORE, BOLT, LINK, STOP, SLIDERS, RESTORE, TRASH, OPEN, PALETTE, SETTINGS, INFO, MOON, COPY, GITHUB }
 
     private final Mark mark;
@@ -30,6 +30,13 @@ final class Glyph extends Drawable {
         canvas.translate(bounds.left, bounds.top);
         canvas.scale(bounds.width()/24f, bounds.height()/24f);
         switch (mark) {
+            case KEYPAD:
+                paint.setStyle(Paint.Style.FILL);
+                for(int y=5;y<=19;y+=7)for(int x=5;x<=19;x+=7)canvas.drawCircle(x,y,1.85f,paint);
+                paint.setStyle(Paint.Style.STROKE);break;
+            case ERASE:
+                line(canvas,2,12,8,5,22,5,22,19,8,19,2,12);
+                line(canvas,11,9,17,15);line(canvas,17,9,11,15);break;
             case PHONE:
                 Path ph = new Path(); ph.moveTo(3,4);ph.quadTo(3,3,4,3);ph.lineTo(8,3);ph.lineTo(10,8);ph.lineTo(7.5f,10.5f);ph.quadTo(9,14,13.5f,16.5f);ph.lineTo(16,14);ph.lineTo(21,16);ph.lineTo(21,20);ph.quadTo(21,21,20,21);ph.cubicTo(11,21,3,13,3,4);ph.close();canvas.drawPath(ph,paint); break;
             case CLOCK: canvas.drawCircle(12,12,9,paint);line(canvas,12,6.5f,12,12,16,14);break;

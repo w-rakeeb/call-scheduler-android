@@ -197,7 +197,7 @@ public final class MainActivity extends Activity {
         if(page==0)ScheduleWidget.refresh(this);
         int scroll=retain&&scroller!=null?scroller.getScrollY():0;
         capture();numberField=null;
-        sun=prefs.getBoolean("sun",true);theme=Palette.valueOf(prefs.getString(sun?"sunTheme":"theme",sun?"DAYBREAK":"GLACIER"));
+        sun=prefs.getBoolean("sun",true);theme=Palette.valueOf(prefs.getString(sun?"sunTheme":"theme",sun?"MINT":"GLACIER"));
         int mode=prefs.getInt("mode",2);
         dark=mode==2||mode==0&&(getResources().getConfiguration().uiMode&48)==32;
         c=dark?theme.dark:theme.light;
@@ -223,7 +223,7 @@ public final class MainActivity extends Activity {
         String name=page==5?"Quick guide":page==6?"About":page==4?"Repeat":page==0?(sun?(tab==0?"Calls":"History"):"Call Scheduler"):page==1?(draft.id==0?"New call":"Edit call"):page==2?"Settings":"Appearance";
         TextView title=pageTitle=text(name,sun?29:23,660,c.ink);title.setLetterSpacing(-.028f);title.setMaxLines(2);header.addView(title,weight());
         if(page==0){
-            header.addView(tool(PRESET,"Templates",this::templates));
+            header.addView(tool(KEYPAD,"Keypad",this::keypad));
             header.addView(tool(searching?CLOSE:SEARCH,searching?"Close search":"Search",()->{searching=!searching;query="";render(false);}));
             header.addView(tool(SETTINGS,"Settings",()->{page=2;render(false);}));
         }else if(page==1&&draft.id!=0)header.addView(tool(TRASH,"Delete schedule",()->delete(draft)));
@@ -283,27 +283,33 @@ public final class MainActivity extends Activity {
         if(tab==0){
             List<Plan> all=store.list();
             Plan active=searching?null:all.stream().filter(p->p.retrying()&&!p.number.isEmpty()).findFirst().orElse(null);
+            Plan featured=sun&&!searching&&active==null&&!all.isEmpty()&&all.get(0).enabled?all.get(0):null;
             if(active!=null)live(active);
-            else if(sun&&!searching)landscape(all.isEmpty()||!all.get(0).enabled?null:all.get(0));
-            if(active==null&&!searching)completedMorning();
+            else if(featured!=null)nextContact(featured);
+            boolean queueLabel=false;
+            if(active==null&&!searching)completedSession();
             if((engine.voice()&&!engine.phone())||!engine.exact()||!engine.notifications()){
-                row(card(body),SLIDERS,"Finish setup","Review call and alarm access",CHEVRON,()->{page=2;render(false);});space(body,12);
+                row(card(body),SLIDERS,"Finish setup","Check permissions for scheduled calls",CHEVRON,()->{page=2;render(false);});space(body,12);
             }
             for(Plan p:all)if(matches(p)){
-                if(p==active){count++;continue;}
+                if(p==active||p==featured){count++;continue;}
+                if(sun){
+                    if(!queueLabel&&!searching){
+                        queueLabel=true;space(body,8);
+                        LinearLayout caption=box(true);pad(caption,2,2);
+                        caption.addView(text("Call list",19,640,c.ink),weight());
+                        TextView saved=text("Templates",14,550,c.accent);saved.setMinHeight(d(44));
+                        touch(saved,0,12,0,this::templates);caption.addView(saved);body.addView(caption);space(body,5);
+                    }
+                    queued(p);count++;continue;
+                }
                 LinearLayout l=card(body);LinearLayout top=box(true);top.setPadding(d(16),d(14),d(6),d(14));
                 LinearLayout labels=box(false);
                 labels.addView(text(p.enabled?day(p.due):"Paused",14,550,c.muted));space(labels,2);
                 labels.addView(text(time(p.due),getResources().getConfiguration().screenWidthDp<350?24:29,650,p.enabled?c.accent:c.muted));top.addView(labels,weight());
                 top.addView(tool(p.enabled?PAUSE:PLAY,p.enabled?"Pause":"Resume",()->pause(p)));
                 top.addView(tool(MORE,"Schedule options",()->options(p)));l.addView(top);rule(l);
-                String detail=p.unit==Plan.WAKE?"Wake-up · "+p.limit+(p.auto?" calls":" alerts")+" · "+p.spacing():
-                    (p.auto?"Auto call":"Reminder")+" · "+p.repeats();
-                if(p.movedFrom>0)detail+=" · Moved once";
-                if(!p.fixedZone.isEmpty())detail+=" · "+Plan.local(p.due,p.zone()).format(DateTimeFormatter.ofPattern("MMM d"))+" "+inZone(p.due,p.zone())+" "+p.fixedZone;
-                if(!p.enabled&&p.result.equals("Review restored schedule"))detail+=" · Review before enabling";
-                if(p.limit>0&&(p.unit!=Plan.WAKE||p.used>0))detail+=" · "+(p.limit-p.used)+" left";
-                row(l,p.auto?PHONE:BELL,p.name(),detail,CHEVRON,()->edit(p));
+                row(l,p.auto?PHONE:BELL,p.name(),callInfo(p),CHEVRON,()->edit(p));
                 ability(l,p);touch(top,0,18,0,()->edit(p));space(body,12);count++;
             }
         }else{
@@ -423,37 +429,136 @@ public final class MainActivity extends Activity {
         ImageView add=icon(PLUS,c.onAccent,60);pad(add,16,16);add.setContentDescription("Schedule call");
         touch(add,c.accent,33,0,()->edit(null));area.addView(add);root.addView(area);
     }
-    void landscape(Plan next){
-        FrameLayout hero=new FrameLayout(this);hero.setBackground(shape(c.wash,29,0));hero.setClipToOutline(true);
-        hero.addView(new Horizon(this),new FrameLayout.LayoutParams(W,W));
-        LinearLayout words=box(false);pad(words,21,19);
-        TextView label=text(next==null?"NEXT CALL":day(next.due).toUpperCase(Locale.ROOT),12,680,c.ink);label.setLetterSpacing(.13f);
-        words.addView(label);space(words,6);
-        TextView main=text(next==null?"All clear":time(next.due),next==null?36:30,620,c.ink);
-        main.setLetterSpacing(-.04f);words.addView(main);
-        hero.addView(words,new FrameLayout.LayoutParams(W,H));body.addView(hero,lp(W,d(Math.max(174,118*getResources().getConfiguration().fontScale))));space(body,19);
+    TextView contactBadge(Plan p,int size){
+        String[] parts=p.title.trim().split("\\s+");
+        String initials="";
+        for(int i=0;i<Math.min(2,parts.length);i++){
+            if(parts[i].isEmpty())break;
+            initials+=parts[i].substring(0,parts[i].offsetByCodePoints(0,1));
+        }
+        TextView avatar=center(initials.toUpperCase(Locale.ROOT),size/3,640,c.onAccent);
+        if(initials.isEmpty()){
+            Glyph g=new Glyph(PHONE,c.onAccent);
+            g.setBounds(0,0,d(size/2),d(size/2));avatar.setCompoundDrawables(g,null,null,null);pad(avatar,size/4,0);
+        }
+        avatar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        avatar.setBackground(shape(c.accent,size,0));avatar.setLayoutParams(lp(d(size),d(size)));
+        avatar.setAutoSizeTextTypeUniformWithConfiguration(9,size/3,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        avatar.setMaxLines(1);return avatar;
+    }
+    String callInfo(Plan p){
+        String type=p.unit==Plan.WAKE?p.limit+(p.auto?" calls":" reminders")+" · "+p.spacing():(p.auto?"Auto call":"Reminder")+(p.unit==0?"":" · "+p.repeats());
+        if(p.movedFrom>0)type+=" · Moved once";
+        if(!p.fixedZone.isEmpty())type+=" · "+Plan.local(p.due,p.zone()).format(DateTimeFormatter.ofPattern("MMM d"))+" "+inZone(p.due,p.zone())+" "+p.fixedZone;
+        if(!p.enabled&&p.result.equals("Review restored schedule"))type+=" · Review before enabling";
+        if(p.limit>0&&(p.unit!=Plan.WAKE||p.used>0))type+=" · "+(p.limit-p.used)+" left";
+        return type;
+    }
+    void nextContact(Plan p){
+        LinearLayout next=card(body);next.setBackground(shape(c.wash,26,0));
+        LinearLayout bar=box(true);bar.setPadding(d(18),d(6),d(6),0);
+        bar.addView(icon(p.auto?PHONE:BELL,c.accent,18));gap(bar,8);
+        TextView tag=text(p.auto?"NEXT CALL":"NEXT REMINDER",12,680,c.accent);tag.setLetterSpacing(.09f);
+        bar.addView(tag,weight());
+        bar.addView(tool(PAUSE,"Pause schedule",()->pause(p)));bar.addView(tool(MORE,"Schedule options",()->options(p)));
+        next.addView(bar);
+        LinearLayout who=box(true);pad(who,17,9);who.addView(contactBadge(p,56));gap(who,13);
+        LinearLayout name=box(false);TextView title=text(p.name(),23,650,c.ink);single(title);
+        name.addView(title);space(name,4);
+        TextView number=text(p.title.isEmpty()?(p.auto?"Automatic call":"Call reminder"):p.number,15,470,c.muted);single(number);name.addView(number);
+        who.addView(name,weight());touch(who,0,17,0,()->edit(p));next.addView(who);
+        LinearLayout info=box(false);pad(info,18,7);
+        info.addView(text(day(p.due)+"  ·  "+time(p.due),18,610,c.ink));
+        if(!p.note.isEmpty()){
+            space(info,4);TextView note=text(p.note,14,450,c.muted);note.setMaxLines(2);note.setEllipsize(TextUtils.TruncateAt.END);info.addView(note);
+        }
+        if(p.unit!=0||!p.fixedZone.isEmpty()||!p.sim.isEmpty()){
+            space(info,4);info.addView(text(callInfo(p)+(p.sim.isEmpty()?"":" · "+p.sim),13,500,c.muted));
+        }
+        touch(info,0,18,0,()->edit(p));next.addView(info);
+        LinearLayout actions=box(true);pad(actions,13,13);
+        TextView run=button(p.auto?"Call now":"Remind now",null,true,()->runNow(p));
+        TextView change=button("Edit",null,false,()->edit(p));
+        actions.addView(run,new LinearLayout.LayoutParams(0,H,1.55f));gap(actions,9);actions.addView(change,weight());next.addView(actions);
+        ability(next,p);space(body,10);
+    }
+    void queued(Plan p){
+        LinearLayout l=card(body);LinearLayout line=box(true);line.setPadding(d(13),d(14),d(4),d(14));
+        line.addView(contactBadge(p,40));gap(line,12);
+        LinearLayout copy=box(false);TextView name=text(p.name(),17,620,c.ink);single(name);copy.addView(name);
+        space(copy,4);copy.addView(text((p.enabled?day(p.due):"Paused")+" · "+time(p.due),14,530,p.enabled?c.accent:c.muted));space(copy,3);
+        copy.addView(text(callInfo(p),13,430,c.muted));line.addView(copy,weight());
+        line.addView(tool(MORE,"Schedule options",()->options(p)));
+        touch(line,0,22,0,()->edit(p));l.addView(line);ability(l,p);space(body,10);
+    }
+    void keypad(){
+        LinearLayout l=panel("Keypad");
+        LinearLayout display=box(true);
+        TextView number=center("",27,610,c.ink);number.setHint("Phone number");number.setHintTextColor(c.muted);
+        number.setAutoSizeTextTypeUniformWithConfiguration(13,27,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        number.setMaxLines(1);
+        ImageView clear=tool(ERASE,"Delete digit",()->{
+            int n=number.length();if(n>0)number.setText(number.getText().subSequence(0,n-1));
+        });
+        clear.setOnLongClickListener(v->{number.setText("");return true;});
+        display.addView(number,new LinearLayout.LayoutParams(0,d(62),1));display.addView(clear);l.addView(display);space(l,10);
+        for(String group:new String[]{"123","456","789","+0@"}){
+            LinearLayout keys=box(true);keys.setBaselineAligned(false);
+            for(char digit:group.toCharArray()){
+                if(keys.getChildCount()>0)gap(keys,9);
+                if(digit=='@'){
+                    LinearLayout person=box(true);person.setGravity(Gravity.CENTER);
+                    person.addView(icon(PERSON,c.accent,26));person.setContentDescription("Choose contact");
+                    touch(person,c.wash,26,0,()->{close();edit(null);contact();});
+                    keys.addView(person,new LinearLayout.LayoutParams(0,d(56),1));continue;
+                }
+                TextView key=center(String.valueOf(digit),23,560,c.ink);
+                touch(key,c.raised,28,0,()->{
+                    if(digit=='+'&&number.length()>0)return;
+                    if(number.length()<(number.getText().toString().startsWith("+")?16:15))number.append(String.valueOf(digit));
+                });
+                keys.addView(key,new LinearLayout.LayoutParams(0,d(56),1));
+            }
+            l.addView(keys);space(l,9);
+        }
+        space(l,7);
+        LinearLayout buttons=box(true);
+        Consumer<Boolean> submit=call->{
+            Plan p=new Plan();p.number=Plan.normalize(number.getText().toString());p.auto=engine.voice();
+            if(p.number.isEmpty()){message("Enter a phone number with 5–15 digits.");return;}
+            if(call&&!engine.phone()){close();edit(p);phonePermission();return;}
+            close();if(call)runNow(p);else edit(p);
+        };
+        buttons.addView(button("Schedule",null,!engine.voice(),()->submit.accept(false)),weight());
+        if(engine.voice()){gap(buttons,8);buttons.addView(button("Call now",null,true,()->submit.accept(true)),weight());}
+        l.addView(buttons);show();
     }
     void shortcuts(){
-        TextView head=text("Quick start",21,620,c.ink);head.setLetterSpacing(-.02f);body.addView(head);space(body,11);
-        LinearLayout actions=card(body);
-        if(engine.voice()){row(actions,PHONE,"Auto call","Choose a number and time",CHEVRON,()->edit(null));rule(actions);}
-        row(actions,BELL,engine.voice()?"Wake-up calls":"Wake-up reminders","5 tries, 2 minutes apart",CHEVRON,()->quick(true));rule(actions);
-        row(actions,CLOCK,"Reminder","Get notified before dialing",CHEVRON,()->quick(false));
+        LinearLayout start=card(body);start.setBackground(shape(c.wash,25,0));pad(start,18,18);
+        LinearLayout title=box(true);title.addView(icon(PHONE,c.accent,28));gap(title,12);
+        title.addView(text("Plan a call",24,640,c.ink),weight());start.addView(title);space(start,10);
+        start.addView(text("Choose a contact or enter a number to get started.",15,450,c.muted));space(start,18);
+        LinearLayout actions=box(true);
+        actions.addView(button("Contacts",null,true,()->{edit(null);contact();}),weight());gap(actions,8);
+        actions.addView(button("Keypad",null,false,this::keypad),weight());start.addView(actions);
+        heading("Quick start");LinearLayout choices=card(body);
+        if(engine.voice()){row(choices,PHONE,"Auto call","Dial at a set time",CHEVRON,()->edit(null));rule(choices);}
+        row(choices,BELL,"Reminder","Choose when to dial",CHEVRON,()->quick(false));rule(choices);
+        row(choices,REFRESH,"Call retries","Set an attempt limit and spacing",CHEVRON,()->quick(true));
     }
     void quick(boolean wake){
         keyboardOff();page=1;draft=new Plan();draft.auto=wake&&engine.voice();advanced=false;
         selected=nextTime();
         if(wake){
-            LocalDateTime target=LocalDate.now(zone).atTime(7,0);if(Plan.millis(target,zone)<=System.currentTimeMillis())target=target.plusDays(1);
-            selected=Plan.millis(target,zone);pattern=draft;wakePreset();pattern=null;
+            pattern=draft;wakePreset();pattern=null;
         }
         draft.anchor=selected;original=Store.encode(draft);render(false);
     }
     void ability(LinearLayout target,Plan p){
         if(p.retrying()){
-            rule(target);row(target,STOP,"Stop retries",p.days==0?"Finish this series":"Keep future mornings",null,()->engine.stop(p.id,p.due,"Retries stopped"));
+            rule(target);row(target,STOP,"Stop retries",p.days==0?"Finish this series":"Keep future dates",null,()->engine.stop(p.id,p.due,"Retries stopped"));
         }else if(p.enabled&&p.unit==Plan.WAKE&&p.days!=0){
-            rule(target);row(target,RESTORE,"Skip next morning",day(p.due),null,()->engine.stop(p.id,p.due,"Morning skipped"));
+            rule(target);row(target,RESTORE,"Skip next session",day(p.due),null,()->engine.stop(p.id,p.due,"Session skipped"));
         }
     }
     void advancePanel(LinearLayout more){
@@ -463,7 +568,7 @@ public final class MainActivity extends Activity {
         if(engine.voice()){more.addView(extField);rule(more);}
         if(draft.auto){
             String[] modes={"Skip this call","Snooze 5 min","Send a reminder"};
-            if(draft.unit==Plan.WAKE)row(more,RESTORE,"If already on a call","Stop this morning’s retries",null,null);
+            if(draft.unit==Plan.WAKE)row(more,RESTORE,"If already on a call","Stop retries for this session",null,null);
             else row(more,RESTORE,"If already on a call",modes[draft.conflict],CHEVRON,()->choice("If already on a call",modes,draft.conflict,k->{draft.conflict=k;advancePanel(more);}));
         }else{
             toggle(more,"Sound",null,draft.sound,()->draft.sound=!draft.sound);rule(more);
@@ -479,7 +584,7 @@ public final class MainActivity extends Activity {
         numberField=input("Phone number",draft.number,InputType.TYPE_CLASS_PHONE,32);
         phone.addView(numberField,weight());phone.addView(tool(PERSON,"Choose contact",this::contact));gap(phone,5);who.addView(phone);
         rule(who);nameField=input("Name or title (optional)",draft.title,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_WORDS,90);who.addView(nameField);
-        if(!sun){body.addView(who);heading("When");}
+        body.addView(who);if(sun)space(body,14);else heading("When");
         LinearLayout when=card(body);LinearLayout dt=box(true);pad(dt,4,sun?6:0);
         if(sun)when.setBackground(shape(c.wash,27,0));
         LinearLayout dayBtn=box(true);pad(dayBtn,12,15);dayBtn.addView(icon(CALENDAR,c.accent,20));gap(dayBtn,7);
@@ -489,9 +594,8 @@ public final class MainActivity extends Activity {
         TextView hour=text(time(selected),sun?(getResources().getConfiguration().screenWidthDp<350?21:25):15,600,sun?c.accent:c.ink);hour.setLetterSpacing(-.025f);timeBtn.addView(hour);
         touch(timeBtn,0,16,0,this::pickTime);dt.addView(timeBtn);when.addView(dt);
         rule(when);
-        LinearLayout repeatRow=row(when,REFRESH,draft.unit==Plan.WAKE?"Wake-up":"Repeat",summary(draft),CHEVRON,this::repeat);
+        LinearLayout repeatRow=row(when,REFRESH,draft.unit==Plan.WAKE?"Retries":"Repeat",summary(draft),CHEVRON,this::repeat);
         TextView repeatNote=(TextView)repeatRow.getTag();
-        if(sun){space(body,14);body.addView(who);}
         if(voice)heading("Call behavior");
         TextView hint=text(draft.auto?"Your phone dials at the time you choose.":"Use the notification to call when ready.",13,430,c.muted);pad(hint,4,10);
         LinearLayout how=box(false);how.setBackground(shape(c.surface,sun?25:19,sun?0:c.border));
@@ -592,7 +696,7 @@ public final class MainActivity extends Activity {
     }
     void repeatPage(){
         repeatMode=pattern.unit==0?0:pattern.unit==Plan.WAKE?2:1;
-        body.addView(segments(new String[]{"Once","Repeat","Wake-up"},repeatMode,k->{
+        body.addView(segments(new String[]{"Once","Repeat","Retries"},repeatMode,k->{
             keyboardOff();modesCache[repeatMode]=pattern;repeatMode=k;
             if(modesCache[k]!=null){pattern=modesCache[k];refreshPattern(true);return;}
             pattern=Store.decode(Store.encode(draft));
@@ -613,7 +717,7 @@ public final class MainActivity extends Activity {
         refreshPattern(false);footer("Apply repeat",CHECK,()->leaveRepeat(true));
     }
     String weekdays(int days){
-        if(days==0)return "One morning";
+        if(days==0)return "One session";
         if(days==31)return "Weekdays";
         if(days==127)return "Every day";
         if(days==96)return "Weekends";
@@ -715,7 +819,7 @@ public final class MainActivity extends Activity {
         stepper(counter,wake?(p.auto?"Total calls":"Total reminders"):"Total occurrences",p.limit==0?lastLimit:p.limit,wake?2:1,wake?30:999999,v->{p.limit=v;preview();});
         counter.setVisibility(!wake&&p.limit==0?View.GONE:View.VISIBLE);
         if(wake||p.unit==Plan.DAYS){
-            repeatLabel(wake?"Mornings":"Repeat on");
+            repeatLabel(wake?"Retry on":"Repeat on");
             LinearLayout cal=card(repeatFields);
             LinearLayout days=box(true);cal.addView(days);pad(days,0,4);
             LinearLayout skip=box(false);if(wake)repeatFields.addView(skip);
@@ -833,7 +937,7 @@ public final class MainActivity extends Activity {
     void earlyChoice(Plan once,Plan p){
         LinearLayout panel=panel(once.auto?"Call now?":"Send reminder?");
         description(panel,p.name()+" · "+once.number+(once.auto?"\n"+(once.account.isEmpty()?"Phone default":once.sim)+(once.speaker?" · Speaker on":""):"")+
-            "\nWake-up starts at "+time(p.due));
+            "\nFirst attempt at "+time(p.due));
         row(panel,BOLT,once.auto?"Call once":"Send once","Keep the "+time(p.due)+" attempt",CHEVRON,()->{close();dispatchOnce(once);});
         rule(panel);row(panel,REFRESH,"Count as first try","Replace "+time(p.due)+" · Next "+time(p.due+p.gapMinutes(1)*60000L),CHEVRON,()->{
             close();String error=engine.countNow(p,once);
@@ -863,7 +967,7 @@ public final class MainActivity extends Activity {
         if(!canSave(p))return;
         if(p.auto&&p.stopConnected&&!engine.logAccess()){message("Allow Call Log or disable Stop on connection.");return;}
         if(p.unit==Plan.WAKE){
-            if(!p.fits(selected,zone)){message("Finish the wake-up series before midnight.");return;}
+            if(!p.fits(selected,zone)){message("Finish all attempts before midnight.");return;}
             p.used=0;
         }
         p.dialedAt=0;
@@ -925,7 +1029,7 @@ public final class MainActivity extends Activity {
         }
     };
     long shownEnd;
-    void completedMorning(){
+    void completedSession(){
         JSONArray events=store.history();
         JSONObject last=events.optJSONObject(events.length()-1);
         if(last==null||System.currentTimeMillis()-last.optLong("at")>900000)return;
@@ -936,7 +1040,7 @@ public final class MainActivity extends Activity {
         String detail=last.optString("status");
         if(next!=null&&next.enabled)detail+="\nNext · "+day(next.due)+" at "+time(next.due);
         LinearLayout done=card(body);
-        row(done,CHECK,"Morning finished",detail,CHEVRON,()->{tab=1;render(false);});
+        row(done,CHECK,"Session finished",detail,CHEVRON,()->{tab=1;render(false);});
         if(shownEnd!=last.optLong("at")){shownEnd=last.optLong("at");Motion.enter(done,d(15));}
         space(body,14);
     }
@@ -948,12 +1052,14 @@ public final class MainActivity extends Activity {
             rise.setDuration(520);rise.setInterpolator(Motion.EASE);
             rise.addUpdateListener(v->{art.progress=(float)v.getAnimatedValue();art.invalidate();});rise.start();
         }
-        sky.addView(art,new FrameLayout.LayoutParams(W,W));
+        FrameLayout.LayoutParams signal=new FrameLayout.LayoutParams(d(94),d(65),Gravity.END|Gravity.CENTER_VERTICAL);
+        signal.rightMargin=d(19);
+        if(getResources().getConfiguration().screenWidthDp>=350&&getResources().getConfiguration().fontScale<1.25f)sky.addView(art,signal);
         LinearLayout words=box(false);pad(words,18,17);
         TextView tag=text("NEXT ATTEMPT   ·   "+(p.used+1)+" / "+p.limit,12,680,c.ink);tag.setLetterSpacing(.065f);words.addView(tag);
         space(words,5);countdown=text("",37,660,c.ink);words.addView(countdown);nextTick=p.due;
-        words.addView(text(time(p.due),16,570,c.ink));sky.addView(words,new FrameLayout.LayoutParams(W,H));
-        body.addView(sky,lp(W,d(Math.max(172,128*getResources().getConfiguration().fontScale))));
+        words.addView(text("Next at "+time(p.due),15,540,c.accent));sky.addView(words,new FrameLayout.LayoutParams(W,H));
+        body.addView(sky,lp(W,H));
         handler.removeCallbacks(ticker);countdown.post(ticker);space(body,10);
         LinearLayout controls=card(body);
         StringBuilder upcoming=new StringBuilder();
@@ -1193,7 +1299,7 @@ public final class MainActivity extends Activity {
     void settings(){
         space(body,8);
         LinearLayout look=card(body);
-        row(look,PALETTE,"Appearance",(sun?"Daybreak":"Classic")+" · "+theme.label,CHEVRON,()->go(3));
+        row(look,PALETTE,"Appearance",(sun?"Dial":"Classic")+" · "+theme.label,CHEVRON,()->go(3));
         rule(look);row(look,NOTE,"Quick guide",null,CHEVRON,()->go(5));
         heading("Daily tools");
         LinearLayout tools=card(body);
@@ -1225,14 +1331,14 @@ public final class MainActivity extends Activity {
             rule(s);row(s,REFRESH,"Test repeat","Two reminders, one minute apart",CHEVRON,()->{close();test(true);});
             show();
         });
-        rule(l);row(l,INFO,"About & GitHub","Call Scheduler · 1.4.0",CHEVRON,()->go(6));
+        rule(l);row(l,INFO,"About & GitHub","Call Scheduler · 1.5.0",CHEVRON,()->go(6));
     }
     void identity(){
         LinearLayout banner=box(true);banner.setBackground(shape(c.wash,26,0));pad(banner,17,19);
         ImageView mark=new ImageView(this);mark.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
         banner.addView(mark,lp(d(68),d(68)));gap(banner,12);LinearLayout copy=box(false);
         copy.addView(text("Call Scheduler",21,650,c.ink));space(copy,5);
-        copy.addView(text("Version 1.4.0",14,510,c.muted));banner.addView(copy,weight());body.addView(banner);
+        copy.addView(text("Version 1.5.0",14,510,c.muted));banner.addView(copy,weight());body.addView(banner);
     }
     void about(){
         space(body,10);identity();heading("Project");
@@ -1264,18 +1370,18 @@ public final class MainActivity extends Activity {
     void guide(){
         space(body,9);
         LinearLayout sample=box(false);sample.setBackground(shape(c.wash,24,0));pad(sample,17,17);
-        sample.addView(text("A five-call morning",19,630,c.ink));space(sample,8);
-        sample.addView(text("7:00   ›   7:02   ›   7:05   ›   7:10   ›   7:20",14,620,c.accent));space(sample,7);
-        sample.addView(text("Wake-up  ·  Growing gaps",13,480,c.muted));body.addView(sample);
+        sample.addView(text("Call the studio",19,630,c.ink));space(sample,8);
+        sample.addView(text("Thursday   ·   2:30 PM",14,620,c.accent));space(sample,7);
+        sample.addView(text("Reminder   ·   Confirm the booking",13,480,c.muted));body.addView(sample);
         heading("Scheduling");LinearLayout basics=card(body);
-        help(basics,PHONE,"Schedule a call","Tap +, pick a contact or type a number, then choose a future date and time. Select a SIM for unattended calls. Auto call asks Android to dial. Reminders wait for you to act.");
+        help(basics,PHONE,"Schedule a call","Open Keypad or tap +, pick a contact or type a number, then choose a future date and time. Select a SIM for unattended calls. Auto call asks Android to dial. Reminders wait for you to act.");
         help(basics,BOLT,"Run now","Tap Run now in the editor, a schedule’s menu or a History entry. Reminders appear immediately. For a call, check the number and SIM, then tap Call now. A single run leaves your schedule alone. Count as first try replaces the upcoming attempt.");
         help(basics,REFRESH,"Repeat and limits","Open Repeat. Choose a frequency and use − or + to change it. Tap a number to type. The first call counts toward the limit. Apply repeat returns to your draft. Back discards changes on this page.");
-        help(basics,BELL,"Wake-up calls","Pick Wake-up and choose a single morning or weekdays. Fixed uses the same gap each time. Growing uses 2, 3, 5 and then 10 minutes between attempts. Each selected morning starts fresh.");
-        help(basics,STOP,"Stop early","Tap Stop retries in the notification or on the schedule. Stop on connection checks Call Log before the next try. Voicemail may count. Missing records or a busy phone stop wake-up retries as a precaution.");
-        help(basics,CALENDAR,"Skip dates","For recurring mornings, use Exceptions to skip specific dates. Tap an exclusion to remove it. Skip next morning on the home screen skips one session. Pause suspends all sessions.");
+        help(basics,REFRESH,"Retries","Choose Repeat → Retries for a callback or wake-up routine. Pick one date or selected weekdays. Fixed uses the same gap each time. Growing uses 2, 3, 5 and then 10 minutes between attempts. Each day starts fresh.");
+        help(basics,STOP,"Stop early","Tap Stop retries in the notification or on the schedule. Stop on connection checks Call Log before the next try. Voicemail may count. Missing records or a busy phone stop retries as a precaution.");
+        help(basics,CALENDAR,"Skip dates","For recurring sessions, use Exceptions to skip specific dates. Tap an exclusion to remove it. Skip next session on the home screen skips one session. Pause suspends all sessions.");
         heading("Controls");LinearLayout extras=card(body);
-        help(extras,ACTIVITY,"Live routines","Use Delay or Stop retries on the countdown. Run now within 30 minutes of a saved routine to count an early first try. Open a morning in History to see each attempt.");
+        help(extras,ACTIVITY,"Live routines","Use Delay or Stop retries on the countdown. Run now within 30 minutes of a saved routine to count an early first try. Open a session in History to see each attempt.");
         help(extras,PRESET,"Daily tools","Save templates or move one occurrence from the schedule menu. Settings includes a readiness check, widget, privacy and schedule backups. Restored copies stay paused until reviewed.");
         help(extras,SYSTEM,"Travel","In Advanced options choose Follow phone or keep a specific time zone. Changing the zone keeps the editor’s clock time. Review the local time before saving.");
         help(extras,SLIDERS,"Advanced options","Choose busy-call handling, a numeric extension, speakerphone or a timer. The timer alerts from dialing. End calls yourself. Reminder sound and vibration also depend on Android settings.");
@@ -1331,7 +1437,7 @@ public final class MainActivity extends Activity {
     void test(boolean repeat){
         if(!engine.notifications()){notificationPermission();return;}if(!engine.exact()){exactPermission();return;}
         Plan p=new Plan();p.id=store.newId();p.title="Test reminder";p.auto=false;p.due=p.anchor=System.currentTimeMillis()+15000;
-        if(repeat){p.unit=Plan.WAKE;p.limit=2;p.title="Wake-up test";}
+        if(repeat){p.unit=Plan.WAKE;p.limit=2;p.title="Retry test";}
         p.note="Your alarm is working. No call was placed.";
         if(store.save(p)&&engine.arm(p)){message("Test set for 15 seconds from now.");tab=0;home();}
         else{store.remove(p.id);message("Couldn’t schedule the test.");}
@@ -1352,7 +1458,7 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int a,String[] permissions,int[] result){super.onRequestPermissionsResult(a,permissions,result);if(a==8&&pattern!=null)pattern.stopConnected=engine.logAccess();render(true);}
     void appearance(){
         heading("App design");
-        body.addView(segments(new String[]{"Classic","Daybreak"},sun?1:0,k->{prefs.edit().putBoolean("sun",k==1).apply();render(true);}));
+        body.addView(segments(new String[]{"Classic","Dial"},sun?1:0,k->{prefs.edit().putBoolean("sun",k==1).apply();render(true);}));
 
         heading("Mode");body.addView(segments(new String[]{"System","Light","Dark"},prefs.getInt("mode",2),k->{prefs.edit().putInt("mode",k).apply();render(true);}));
         heading(sun?"Color palette":"Color and type");

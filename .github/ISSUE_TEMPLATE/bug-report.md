@@ -18,7 +18,7 @@ title: ''
 
 - Call Scheduler version
 - Android version and phone model
-- Mode (Auto call, Reminder or Wake-up)
+- Mode (Auto call, Reminder or Retries)
 - Sample time, time zone and repeat settings, if relevant
 
 **For missed calls or alerts**

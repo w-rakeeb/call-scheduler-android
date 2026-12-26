@@ -35,12 +35,24 @@ controls.forEach((btn,i)=>{
   });
 });
 const buttons=document.querySelectorAll('.switch button');
-buttons.forEach((b,i)=>b.addEventListener('click',()=>{
+const firstCall=document.querySelector('#start');
+function previewTimes(){
+  const growing=buttons[1].getAttribute('aria-pressed')==='true';
+  const minutes=[150,600,285][firstCall.selectedIndex];
+  const times=growing?[0,2,5,10,20]:[0,2,4,6,8];
+  document.querySelectorAll('.graph li').forEach((el,j)=>{
+    const time=minutes+times[j];
+    el.textContent=Math.floor(time/60)+':'+String(time%60).padStart(2,'0');
+    move(el);
+  });
+  document.querySelector('#timeline').textContent=growing?'Gaps grow from 2 to 3, 5 and 10 minutes.':'Calls stay 2 minutes apart.';
+}
+buttons.forEach(b=>b.addEventListener('click',()=>{
   buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));
-  const times=i?[0,2,5,10,20]:[0,2,4,6,8];
-  document.querySelectorAll('.graph li').forEach((el,j)=>{el.textContent='7:'+String(times[j]).padStart(2,'0');if(j>1)move(el)});
-  document.querySelector('#timeline').textContent=i?'Gaps grow from 2 to 3, 5 and 10 minutes.':'Calls stay 2 minutes apart.';
+  previewTimes();
 }));
+firstCall.addEventListener('change',previewTimes);
+previewTimes();
 
 const viewer=document.querySelector('#viewer');
 const slides=Array.from(viewer.querySelectorAll('.slides img'));

@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 84 84" role="img" aria-label="Call Scheduler">
-  <rect width="84" height="84" rx="22" fill="#191926"/>
-  <g transform="translate(-12 -4)">
-    <path fill="#ffbc88" d="M27 54 Q25.6 48.4 31.4 46.8 L40 44.6 Q44.9 43.4 46.5 48.2 L48.4 54 Q49.6 57.6 46.1 59.5 L43.1 61.3 C49.6 65.5 58.4 65.5 64.9 61.3 L61.9 59.5 Q58.4 57.6 59.6 54 L61.5 48.2 Q63.1 43.4 68 44.6 L76.6 46.8 Q82.4 48.4 81 54 C74.5 81.5 33.5 81.5 27 54 Z"/>
-    <path fill="#ffe1b4" d="M41 40 C41 22.8 67 22.8 67 40 Z"/>
-    <path fill="none" stroke="#ffbc88" stroke-width="4.8" stroke-linecap="round" d="M54 18 V21.5 M36.8 24 L40 27.2 M68 27.2 L71.2 24 M30 37 L34 38 M74 38 L78 37"/>
+  <rect width="84" height="84" rx="22" fill="#83F2BE"/>
+  <g transform="translate(-10.5 -13.5)" fill="#09281F">
+    <path d="M31 30 Q27 30 27 35 C27 58 50 81 73 81 Q78 81 78 77 L78 68 Q78 65 75 64 L65 60 Q62 59 60 61 L55 66 Q43 60 39 50 L44 45 Q46 43 45 40 L41 32 Q40 30 37 30 Z"/>
+    <path d="M55 31 H77 V53 H70 V43 L56 57 L51 52 L65 38 H55 Z"/>
   </g>
 </svg>

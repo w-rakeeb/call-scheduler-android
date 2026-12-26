@@ -1,5 +1,14 @@
 # Changes
 
+## 1.5.0
+
+The new **Dial** layout puts people first. See the next contact, number, note and time together. Use **Call now** to review the number and line, or **Edit** to change the schedule.
+
+- Open **Keypad** to enter a number, choose a contact, call once or start a schedule.
+- Scan the call list by initials, name and time. The editor starts with the recipient.
+- Use **Repeat → Retries** for a follow-up series at any time of day. Existing wake-up schedules keep their dates, spacing and limits.
+- Choose the new Mint palette or keep a favorite color. Classic remains available. The launcher icon and widget now use the same calling design.
+
 ## 1.4.0
 
 Follow a wake-up routine from the new live countdown. See the next attempts, delay one or stop for today. History now groups the morning’s activity so you can see each dial request and why retries ended.

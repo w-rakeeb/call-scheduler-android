@@ -2,7 +2,7 @@
 
 [Project home](README.md) · [Permission setup](GUIDE.md#permissions-and-privacy) · [APK verification](SECURITY.md)
 
-This page describes **Call Scheduler 1.4.0** for Android, package `com.wrakeeb.callscheduler`.
+This page describes **Call Scheduler 1.5.0** for Android, package `com.wrakeeb.callscheduler`.
 
 ## What stays on your phone
 

@@ -17,7 +17,7 @@ Alternatively, pass the SDK and JDK directories to the script with `-Sdk` and `-
 | Path | Purpose |
 | --- | --- |
 | [MainActivity.java](source/java/MainActivity.java) | Screens, schedule editor, validation and settings |
-| [Plan.java](source/java/Plan.java) | Recurrence, exceptions and wake-up attempts |
+| [Plan.java](source/java/Plan.java) | Recurrence, exceptions and retrys |
 | [Engine.java](source/java/Engine.java) · [Receiver.java](source/java/Receiver.java) | Alarms, notifications, call requests and restoration |
 | [Store.java](source/java/Store.java) | Local schedules, preferences and history |
 | [PlanTest.java](source/test/PlanTest.java) | Assertions for scheduling and one-time actions |
@@ -41,12 +41,12 @@ For a manual check without dialing, use a test installation.
 1. Open **Settings → Test alarms → One reminder** and check delivery after 15 seconds.
 2. Select **Test repeat**. Stop retries after the first notification and verify the second never appears.
 3. Create a **Reminder** with a fictional number and a future time. Tap **Run now**. Check that History records one reminder and the original due time stays in place. Leave the dialing action alone.
-4. Preview a five-attempt **Wake-up** routine at 7 AM. Compare fixed two-minute gaps with growing gaps. Check the start and finish times in the [guide](GUIDE.md#wake-up-calls).
-5. Check Daybreak and Classic with light and dark modes, a narrow screen and larger text.
+4. Open Keypad. Verify that a short number stays in the keypad and a valid sample opens an unsaved draft. Cancel at call confirmation. Preview a five-attempt **Retries** series at 2:30 PM. Compare fixed two-minute gaps with growing gaps. Check the start and finish times in the [guide](GUIDE.md#call-retries).
+5. Check Dial and Classic with light and dark modes, a narrow screen and larger text.
 
-For a wake-up reminder due within 30 minutes, count the first attempt early. Confirm that the second time stays in place. Stop retries and check the next morning and grouped History. Test a one-time move followed by a note edit, a paused backup restore and notification masking. Use only synthetic data for screenshots and backups.
+For a reminder with retries due within 30 minutes, count the first attempt early. Confirm that the second time stays in place. Stop retries and check the next date and grouped History. Test a one-time move followed by a note edit, a paused backup restore and notification masking. Use only synthetic data for screenshots and backups.
 
-The v1.4.0 checks used an Android 15 emulator and a OnePlus 15 running Android 17. The isolated test build blocked outgoing calls. No carrier call was placed during these checks. Carrier behavior, manufacturer power management and other Android versions can vary.
+The v1.5.0 checks used an Android 15 emulator and a OnePlus 15 running Android 17. The isolated test build blocked outgoing calls. No carrier call was placed during these checks. Carrier behavior, manufacturer power management and other Android versions can vary.
 
 ## Proposing a change
 

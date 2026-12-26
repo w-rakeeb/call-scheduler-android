@@ -102,7 +102,7 @@ final class Engine {
         for(Plan p:store.list()){
             if(p.follow(ZoneId.systemDefault())||!store.prefs.getString("plan"+p.id,"").contains("\"lastZone\""))store.save(p);
             if(!p.enabled)continue;
-            if(p.due<now-90000&&p.unit==Plan.WAKE)stop(p.id,p.due,"Missed wake-up window");
+            if(p.due<now-90000&&p.unit==Plan.WAKE)stop(p.id,p.due,"Missed retry window");
             else if(p.due<now-90000)finish(p,"Missed while unavailable",true);
             else if(arm(p)&&p.retrying())retryNotice(p);
         }
@@ -117,7 +117,7 @@ final class Engine {
             if(!p.enabled)store.remove(id);
             else if(!store.save(p)||!arm(p)){p.enabled=false;store.save(p);}
         }else{p.enabled=false;p.dialedAt=0;store.save(p);}
-        if(!p.number.isEmpty())notice(p,reason,p.name()+(p.enabled?" · Future mornings kept":""),false,false);
+        if(!p.number.isEmpty())notice(p,reason,p.name()+(p.enabled?" · Future dates kept":""),false,false);
         store.prefs.edit().putLong("testAt",System.currentTimeMillis()).apply();
     }
     void retryNotice(Plan p){
@@ -130,7 +130,7 @@ final class Engine {
             String at=android.text.format.DateFormat.getTimeFormat(c).format(new Date(p.due));
             String info="Next at "+at+(p.limit==0?"":" · "+(p.limit-p.used)+" left");
             Notification n=new Notification.Builder(c,"retries").setSmallIcon(R.drawable.notice)
-                    .setContentTitle(privateMode()?"Wake-up routine":p.name()).setContentText(info).setOngoing(true).setOnlyAlertOnce(true)
+                    .setContentTitle(privateMode()?"Scheduled retries":p.name()).setContentText(info).setOngoing(true).setOnlyAlertOnce(true)
                     .setVisibility(Notification.VISIBILITY_PRIVATE)
                     .setContentIntent(PendingIntent.getActivity(c,0,new Intent(c,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),FLAGS))
                     .addAction(new Notification.Action.Builder(null,p.unit==Plan.WAKE?"Stop retries":"Pause repeats",
@@ -160,7 +160,7 @@ final class Engine {
         Plan p=store.get(id);long now=System.currentTimeMillis();
         if(p==null||!p.enabled||p.due!=stamp)return;
         if(stamp>now+1000){arm(p);return;}
-        if(now-stamp>90000){if(p.unit==Plan.WAKE)stop(id,stamp,"Missed wake-up window");else finish(p,"Too late to dial safely",true);return;}
+        if(now-stamp>90000){if(p.unit==Plan.WAKE)stop(id,stamp,"Missed retry window");else finish(p,"Too late to dial safely",true);return;}
         if(p.skipped(stamp,p.zone())){stop(id,stamp,"Exception date");return;}
         if(p.auto&&p.unit==Plan.WAKE){
             try{

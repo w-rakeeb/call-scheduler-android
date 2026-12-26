@@ -12,8 +12,8 @@ Open **Settings → Test alarms → One reminder**. Keep notifications enabled a
 | A reminder arrived silently | Check the reminder’s sound and vibration settings, its Android notification channel and Do Not Disturb. |
 | Android asks which SIM to use | Edit the schedule and choose an active line under **SIM card**. Recheck it after a SIM change. |
 | History says “Dial requested” | Android received the request. The entry does not prove the call connected. Check the system dialer if needed. |
-| A wake-up routine ended early | Check History for an active call, a missed time or an unavailable call record. When **Stop on connection** is on, voicemail or a missing call record can stop retries. |
-| Run now worked but the original call is still due | A single run keeps the scheduled time. Within 30 minutes of a matching wake-up routine, choose **Count as first try** to replace its first attempt. Pause the saved schedule separately or use **Stop retries** for the active wake-up session. |
+| A retry series ended early | Check History for an active call, a missed time or an unavailable call record. When **Stop on connection** is on, voicemail or a missing call record can stop retries. |
+| Run now worked but the original call is still due | A single run keeps the scheduled time. Within 30 minutes of a matching retry series, choose **Count as first try** to replace its first attempt. Pause the saved schedule separately or use **Stop retries** for the active retry session. |
 | A call moved after a trip or a short month | Review the next date and time before saving. Check the local time zone, especially after travel. [Calendar behavior](GUIDE.md#other-repeats). |
 | An update won’t install | Use the [official signed APK](https://github.com/w-rakeeb/call-scheduler-android/releases/latest/download/Call-Scheduler.apk). Keep the existing installation until you have [checked the package](SECURITY.md). |
 

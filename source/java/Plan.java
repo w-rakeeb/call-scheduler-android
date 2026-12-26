@@ -142,7 +142,7 @@ final class Plan {
     }
     String repeats(){
         if(unit==ONCE)return "Once";
-        if(unit==WAKE)return "Wake-up · "+limit+" "+(auto?"calls":"alerts")+" · "+spacing();
+        if(unit==WAKE)return "Retries · "+limit+" "+(auto?"calls":"alerts")+" · "+spacing();
         if(unit==DAYS){
             if(days==31)return "Weekdays";
             if(days==127)return "Daily";
