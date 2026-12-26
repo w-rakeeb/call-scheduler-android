@@ -197,6 +197,18 @@ final class Engine {
             finish(p,reason==null?"Dial requested":reason,reason!=null);
         }catch(RuntimeException e){finish(p,"Android blocked the request",true);}
     }
+    String runNow(Plan once){
+        once.id=store.newId();
+        once.anchor=once.due=System.currentTimeMillis();
+        String error=null;
+        try{
+            if(once.auto)error=dial(once);
+            else if(!notice(once,once.name(),once.note.isEmpty()?"Call reminder":once.note,true,false))
+                error="Check notification settings";
+        }catch(RuntimeException e){error="Android blocked the request";}
+        store.log(once,"Run now · "+(error!=null?error:once.auto?"Dial requested":"Reminder sent"),error!=null);
+        return error;
+    }
     boolean busy(){
         long delta=SystemClock.elapsedRealtime()-store.prefs.getLong("lastDial",-20000L);
         if(c.checkSelfPermission(Manifest.permission.READ_PHONE_STATE)!=PERMISSION_GRANTED)return true;

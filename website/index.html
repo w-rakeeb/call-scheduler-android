@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call Scheduler for Android · Schedule calls and reminders</title>
+<meta name="description" content="Schedule automatic phone calls, set reminders and plan wake-up routines on Android. Free to use, with no ads or account. Download the signed APK.">
+<meta name="theme-color" content="#10111b">
+<meta property="og:title" content="Call Scheduler for Android">
+<meta property="og:description" content="Automatic calls, reminders and wake-up routines. Free for Android 8.0 and up.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://call-scheduler-android.vercel.app/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="assets/geist.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body id="top">
+<a href="#main" class="skip">Skip to content</a>
+<header class="wrap">
+<a class="brand" href="#top"><img width="44" height="44" alt="" src="assets/mark.svg">Call Scheduler</a>
+<nav id="nav" aria-label="Main"><a href="#tour">Features</a><a href="#routine">Wake-up demo</a><a href="#faq">FAQ</a></nav>
+<a class="git" aria-label="GitHub repository" href="https://github.com/w-rakeeb/call-scheduler-android"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" stroke="none" d="M256 6.3C114.6 6.3 0 120.9 0 262.3c0 113.3 73.3 209 175 242.9 12.8 2.2 17.6-5.4 17.6-12.2 0-6.1-.3-26.2-.3-47.7-64.3 11.8-81-15.7-86.1-30.1-2.9-7.4-15.4-30.1-26.2-36.2-9-4.8-21.8-16.6-.3-17 20.2-.3 34.6 18.6 39.4 26.2 23 38.7 59.8 27.8 74.6 21.1 2.2-16.6 9-27.8 16.3-34.2-57-6.4-116.5-28.5-116.5-126.4 0-27.8 9.9-50.9 26.2-68.8-2.6-6.4-11.5-32.6 2.6-67.8 0 0 21.4-6.7 70.4 26.2 20.5-5.8 42.2-8.6 64-8.6s43.5 2.9 64 8.6c49-33.3 70.4-26.2 70.4-26.2 14.1 35.2 5.1 61.4 2.6 67.8 16.3 17.9 26.2 40.6 26.2 68.8 0 98.2-59.8 120-116.8 126.4 9.3 8 17.3 23.4 17.3 47.4 0 34.2-.3 61.8-.3 70.4 0 6.7 4.8 14.7 17.6 12.2C438.7 471.3 512 375.3 512 262.3c0-141.4-114.6-256-256-256"/></svg> GitHub</a>
+<button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
+</header>
+<main id="main">
+<section class="hero">
+<div class="vista" aria-hidden="true"></div>
+<div class="wrap stage">
+<div class="intro">
+<h1>Your calls,<br><em>on time.</em></h1>
+<p>Schedule automatic calls, set reminders and plan wake-up calls on Android.</p>
+<div class="actions"><a class="button" href="https://github.com/w-rakeeb/call-scheduler-android/releases/latest/download/Call-Scheduler.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Download APK</a><a class="link" href="#tour">Explore the app <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+<div class="meta"><a href="https://github.com/w-rakeeb/call-scheduler-android/releases/tag/v1.3.0">v1.3.0</a><span>Android 8.0+</span><span>Free to use</span></div>
+</div>
+<div class="device"><div class="phone"><div class="glass"><img fetchpriority="high" src="assets/home.webp" alt="Call Scheduler home with two sample schedules, a 7 AM wake-up call and a 10:30 reminder" width="640" height="1395"><i aria-hidden="true"></i></div><b></b></div></div>
+</div>
+</section>
+<section id="tour" class="wrap tour">
+<div class="gallery"><div class="disk"></div>
+<button class="phone" id="enlarge" aria-label="Enlarge selected screenshot"><span class="glass">
+<img id="preview" loading="lazy" src="assets/editor.webp" alt="Call editor with separate Run now and Save changes buttons" width="720" height="1569">
+<i aria-hidden="true"></i></span><b></b></button>
+<button class="zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6m-3 -3v6"/></svg>View screens</button>
+</div>
+<div class="choice">
+<h2>Now or later?</h2>
+<p>Choose what happens when it’s time to call.</p>
+<div class="options"><div class="feature"><button aria-expanded="true" aria-controls="desc0" data-file="editor" data-alt="Call editor with separate Run now and Save changes buttons">Run now<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><p id="desc0" >Start one call or send a reminder immediately. Check the number and SIM before dialing. Your next alarm and repeat count stay put.</p></div>
+<div class="feature"><button aria-expanded="false" aria-controls="desc1" data-file="reminder" data-alt="Scheduled reminder with a call note and speakerphone option">Reminders<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><p id="desc1" hidden>Get a notification when it’s time. Call from the notification or snooze for five minutes while you finish what you’re doing.</p></div>
+<div class="feature"><button aria-expanded="false" aria-controls="desc2" data-file="repeat" data-alt="Wake-up timing, attempt count and weekday controls">Wake-up calls<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><p id="desc2" hidden>Pick a morning, set a limit and choose fixed or growing gaps. Skip a date or stop the remaining calls from the notification.</p></div>
+<div class="feature"><button aria-expanded="false" aria-controls="desc3" data-file="themes" data-alt="Appearance options for layouts, modes and palettes">Appearance<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><p id="desc3" hidden>Choose Daybreak or Classic, then try one of 14 palettes. Follow your system theme or set light or dark mode yourself.</p></div></div>
+</div>
+</section>
+<section id="routine">
+<div class="wrap demo">
+<div><h2>Five tries.<br>One morning.</h2>
+<p>Set the first call for 7 AM. Try the two spacing options to see when the next four calls would happen.</p></div>
+<div class="planner">
+<div class="switch" role="group" aria-label="Example retry spacing"><button aria-pressed="false">Fixed</button><button aria-pressed="true">Growing</button></div>
+<div class="graph">
+<svg viewBox="0 0 500 156" aria-hidden="true"><path d="M0 145 Q250 -92 500 145" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-width="1.6" stroke-dasharray="3 6"/>
+<circle cx="50" cy="102" r="6"/><circle cx="150" cy="45" r="6"/><circle cx="250" cy="26.5" r="22"/><circle cx="350" cy="45" r="6"/><circle cx="450" cy="102" r="6"/></svg>
+<ol aria-live="polite"><li>7:00</li><li>7:02</li><li>7:05</li><li>7:10</li><li>7:20</li></ol>
+</div>
+<p id="timeline">Gaps grow from 2 to 3, 5 and 10 minutes.</p>
+</div>
+</div>
+</section>
+<section class="wrap faq" id="faq">
+<div><h2>Good to know.</h2><p>Need a hand with setup?</p><a class="link" href="https://github.com/w-rakeeb/call-scheduler-android/blob/main/GUIDE.md">Read the guide <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+<div class="questions"><details><summary>Will it work on my phone?</summary><p>The APK supports Android 8.0 and later. Automatic calls require a voice-capable Android phone, an active line and Phone access. You can use reminders on Android devices without calling service. Delivery depends on your phone’s alarm and battery settings. There’s no iPhone version.</p></details>
+<details><summary>How do I install the APK?</summary><p>Download the signed APK from <a href="https://github.com/w-rakeeb/call-scheduler-android/releases/latest">GitHub Releases</a>. Open it and, if prompted, let your browser or file manager install apps from this source. You can turn off that access after installation. For updates, install the new release over the previous official version to keep your schedules.</p></details>
+<details><summary>What permissions do I need?</summary><p>Enable Notifications and Alarms & reminders for scheduled alerts. Allow Phone for automatic dialing. For dual SIM, choose your line in the editor. Call Log is optional and only used to check whether an attempt connected. Try Settings → Test alarms → One reminder to check delivery in 15 seconds without making a call.</p></details>
+<details><summary>Does it stop when someone picks up?</summary><p>Turn on Stop on connection and allow Call Log access. Before a retry, the app checks for a connected outgoing call. Voicemail can count as connected. The app can’t tell whether someone is awake. Stop retries ends the current series manually, and the timer only alerts you. It won’t hang up a call.</p></details>
+<details><summary>Where is my information stored?</summary><p>The Android app keeps schedules, notes and up to 250 history entries on your device. It has no internet permission, account, ads or analytics. The Android contact picker shares only the entry you select. Your dialer and carrier keep their own records.</p></details>
+<details><summary>Is there a limit on calls?</summary><p>Call Scheduler is free, with no paid attempt limit. Choose a finite number of tries for wake-up routines and only schedule repeat calls with the recipient’s agreement. Your carrier’s usual rates and limits still apply.</p></details>
+<details><summary>What if a schedule doesn’t run?</summary><p>Review notification channels, exact alarms and background restrictions in Android Settings. Open the app again after a force stop. Calls more than 90 seconds late are skipped. Check History and the <a href="https://github.com/w-rakeeb/call-scheduler-android/blob/main/GUIDE.md#troubleshooting">troubleshooting guide</a>.</p></details></div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<div class="closing"><h2>Plan your next call.</h2><a class="button" href="https://github.com/w-rakeeb/call-scheduler-android/releases/latest/download/Call-Scheduler.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Download APK</a></div>
+<div class="credits"><a class="brand" href="#top"><img width="44" height="44" alt="" src="assets/mark.svg">Call Scheduler</a><span>By <a href="https://github.com/w-rakeeb">w-rakeeb</a></span>
+<a href="https://github.com/w-rakeeb/call-scheduler-android/releases/latest">Release notes</a><a href="https://github.com/w-rakeeb/call-scheduler-android/issues/new">Report an issue</a><a href="https://github.com/w-rakeeb/call-scheduler-android/blob/main/NOTICE.md">Credits</a></div>
+</div>
+</footer>
+<dialog id="viewer" aria-label="App screenshots">
+<div class="viewer-top"><span id="screen-title" aria-live="polite"></span><button class="dismiss" aria-label="Close screenshots">×</button></div>
+<div class="slides">
+<img src="assets/home.webp" alt="Schedule" loading="lazy" width="720" height="1569">
+<img src="assets/editor.webp" alt="Call editor" loading="lazy" width="720" height="1569" hidden>
+<img src="assets/options.webp" alt="Run now from History" loading="lazy" width="720" height="1569" hidden>
+<img src="assets/reminder.webp" alt="Reminder" loading="lazy" width="720" height="1569" hidden>
+<img src="assets/repeat.webp" alt="Wake-up routine" loading="lazy" width="720" height="1569" hidden>
+<img src="assets/themes.webp" alt="Appearance" loading="lazy" width="720" height="1569" hidden>
+</div>
+<div class="arrows"><button aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><span id="counter"></span><button aria-label="Next screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+</dialog>
+</body></html>

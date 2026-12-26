@@ -137,10 +137,21 @@ public final class MainActivity extends Activity {
     }
     void footer(String title,Glyph.Mark mark,Runnable act){
         LinearLayout f=box(true);pad(f,18,12);
-        LinearLayout b=box(true);b.setGravity(Gravity.CENTER);b.setMinimumHeight(d(55));pad(b,12,12);
+        if(page==1){
+            f.setBaselineAligned(false);
+            LinearLayout run=box(true);run.setGravity(Gravity.CENTER);run.setMinimumHeight(d(55));pad(run,6,10);
+            if(getResources().getConfiguration().fontScale<=1.15f&&getResources().getConfiguration().screenWidthDp>=350){
+                run.addView(icon(BOLT,c.accent,19));gap(run,6);
+            }
+            run.addView(center("Run now",15,640,c.accent));run.setContentDescription("Run now");
+            touch(run,c.wash,sun?32:17,0,()->{capture();keyboardOff();runNow(draft);});
+            f.addView(run,new LinearLayout.LayoutParams(0,H,.42f));gap(f,10);
+            mark=null;
+        }
+        LinearLayout b=box(true);b.setGravity(Gravity.CENTER);b.setMinimumHeight(d(55));pad(b,8,10);
         if(mark!=null){b.addView(icon(mark,c.onAccent,22));gap(b,9);}
         footerLabel=center(title,16,650,c.onAccent);b.addView(footerLabel);touch(b,c.accent,sun?32:17,0,act);b.setContentDescription(title);
-        f.addView(b,lp(W,H));root.addView(f);
+        f.addView(b,page==1?new LinearLayout.LayoutParams(0,H,.58f):lp(W,H));root.addView(f);
     }
     LinearLayout card(LinearLayout parent){
         LinearLayout l=box(false);l.setBackground(shape(c.surface,sun?25:19,sun?0:c.border));parent.addView(l,lp(W,H));return l;
@@ -202,9 +213,9 @@ public final class MainActivity extends Activity {
         LinearLayout header=box(true);header.setPadding(d(page==0?18:5),d(9),d(8),d(10));
         if(page==0&&!sun){
             ImageView logo=icon(PHONE,c.accent,41);pad(logo,10,10);logo.setBackground(shape(c.wash,14,0));header.addView(logo);gap(header,11);
-        }else if(page!=0)header.addView(tool(BACK,"Back",this::back));else gap(header,15);
+        }else if(page!=0)header.addView(tool(BACK,"Back",this::back));else gap(header,2);
         String name=page==5?"Quick guide":page==6?"About":page==4?"Repeat":page==0?(sun?(tab==0?"Calls":"History"):"Call Scheduler"):page==1?(draft.id==0?"New call":"Edit call"):page==2?"Settings":"Appearance";
-        TextView title=text(name,sun?29:23,660,c.ink);title.setLetterSpacing(-.028f);title.setMaxLines(2);header.addView(title,weight());
+        TextView title=pageTitle=text(name,sun?29:23,660,c.ink);title.setLetterSpacing(-.028f);title.setMaxLines(2);header.addView(title,weight());
         if(page==0){
             header.addView(tool(searching?CLOSE:SEARCH,searching?"Close search":"Search",()->{searching=!searching;query="";render(false);}));
             header.addView(tool(SETTINGS,"Settings",()->{page=2;render(false);}));
@@ -269,13 +280,16 @@ public final class MainActivity extends Activity {
                 row(card(body),SLIDERS,"Finish setup","Review call and alarm access",CHEVRON,()->{page=2;render(false);});space(body,12);
             }
             for(Plan p:all)if(matches(p)){
-                LinearLayout l=card(body);LinearLayout top=box(true);pad(top,16,14);
+                LinearLayout l=card(body);LinearLayout top=box(true);top.setPadding(d(16),d(14),d(6),d(14));
                 LinearLayout labels=box(false);
                 labels.addView(text(p.enabled?day(p.due):"Paused",14,550,c.muted));space(labels,2);
-                labels.addView(text(time(p.due),29,650,p.enabled?c.accent:c.muted));top.addView(labels,weight());
+                labels.addView(text(time(p.due),getResources().getConfiguration().screenWidthDp<350?24:29,650,p.enabled?c.accent:c.muted));top.addView(labels,weight());
                 top.addView(tool(p.enabled?PAUSE:PLAY,p.enabled?"Pause":"Resume",()->pause(p)));
                 top.addView(tool(MORE,"Schedule options",()->options(p)));l.addView(top);rule(l);
-                row(l,p.auto?PHONE:BELL,p.name(),(p.auto?"Auto call":"Reminder")+"  ·  "+p.repeats()+(p.limit>0?"  ·  "+(p.limit-p.used)+" left":""),CHEVRON,()->edit(p));
+                String detail=p.unit==Plan.WAKE?"Wake-up · "+p.limit+(p.auto?" calls":" alerts")+" · "+p.spacing():
+                    (p.auto?"Auto call":"Reminder")+" · "+p.repeats();
+                if(p.limit>0&&(p.unit!=Plan.WAKE||p.used>0))detail+=" · "+(p.limit-p.used)+" left";
+                row(l,p.auto?PHONE:BELL,p.name(),detail,CHEVRON,()->edit(p));
                 ability(l,p);touch(top,0,18,0,()->edit(p));space(body,12);count++;
             }
         }else{
@@ -307,11 +321,13 @@ public final class MainActivity extends Activity {
         }
     }
     void historyItem(Plan p,String status,long at){
-        LinearLayout s=panel(p.name());description(s,p.number+"\n"+day(at)+" · "+time(at)+"\n"+status+(p.note.isEmpty()?"":"\n\n"+p.note));
-        s.addView(button("Schedule again",null,true,()->{close();duplicate(p);}),lp(W,H));show();
+        LinearLayout s=panel(p.name());description(s,(p.title.isEmpty()?"":p.number+"\n")+day(at)+" · "+time(at)+"\n"+status+(p.note.isEmpty()?"":"\n\n"+p.note));
+        runRow(s,p);
+        space(s,12);s.addView(button("Schedule again",null,true,()->{close();duplicate(p);}),lp(W,H));show();
     }
     void options(Plan p){
         LinearLayout s=panel(p.name());
+        runRow(s,p);rule(s);
         row(s,SLIDERS,"Edit",null,null,()->{close();edit(p);});
         row(s,COPY,"Duplicate",null,null,()->{close();duplicate(p);});
         row(s,p.enabled?PAUSE:PLAY,p.enabled?"Pause":"Resume",null,null,()->{close();pause(p);});
@@ -341,7 +357,7 @@ public final class MainActivity extends Activity {
         advanced=!draft.ext.isEmpty()||draft.timer!=0||draft.conflict!=1||!draft.sound||!draft.vibrate;
         original=Store.encode(draft);render(false);
     }
-    boolean sun;TextView footerLabel;FrameLayout stage;int previous=-1;
+    boolean sun;TextView footerLabel,pageTitle;FrameLayout stage;int previous=-1;
     String summary(Plan p){
         if(p.unit==Plan.WAKE)return p.limit+" "+(p.auto?"calls":"alerts")+" · "+p.spacing()+" · "+weekdays(p.days);
         if(p.unit==0)return "Once";
@@ -349,6 +365,7 @@ public final class MainActivity extends Activity {
     }
     void refreshList(){
         if(page!=0)return;
+        if(sun)Motion.update(pageTitle,tab==0?"Calls":"History");
         body.removeAllViews();listContent();scroller.scrollTo(0,0);Motion.enter(body,d(tab==0?-9:9));
     }
     void dock(){
@@ -367,7 +384,7 @@ public final class MainActivity extends Activity {
         words.addView(label);space(words,6);
         TextView main=text(next==null?"All clear":time(next.due),next==null?36:30,620,c.ink);
         main.setLetterSpacing(-.04f);words.addView(main);
-        hero.addView(words);body.addView(hero,lp(W,d(174)));space(body,19);
+        hero.addView(words,new FrameLayout.LayoutParams(W,H));body.addView(hero,lp(W,d(Math.max(174,118*getResources().getConfiguration().fontScale))));space(body,19);
     }
     void shortcuts(){
         TextView head=text("Quick start",21,620,c.ink);head.setLetterSpacing(-.02f);body.addView(head);space(body,11);
@@ -418,17 +435,17 @@ public final class MainActivity extends Activity {
         LinearLayout when=card(body);LinearLayout dt=box(true);pad(dt,4,sun?6:0);
         if(sun)when.setBackground(shape(c.wash,27,0));
         LinearLayout dayBtn=box(true);pad(dayBtn,12,15);dayBtn.addView(icon(CALENDAR,c.accent,20));gap(dayBtn,7);
-        dayBtn.addView(text(day(selected),15,560,c.ink));touch(dayBtn,0,16,0,()->pickDate(false));dt.addView(dayBtn,weight());
+        TextView dateLabel=text(day(selected),15,560,c.ink);dayBtn.addView(dateLabel,weight());touch(dayBtn,0,16,0,()->pickDate(false));dt.addView(dayBtn,weight());
         LinearLayout timeBtn=box(true);pad(timeBtn,12,12);
         if(!sun){timeBtn.addView(icon(CLOCK,c.accent,20));gap(timeBtn,9);}
-        TextView hour=text(time(selected),sun?25:15,600,sun?c.accent:c.ink);hour.setLetterSpacing(-.025f);timeBtn.addView(hour);
+        TextView hour=text(time(selected),sun?(getResources().getConfiguration().screenWidthDp<350?21:25):15,600,sun?c.accent:c.ink);hour.setLetterSpacing(-.025f);timeBtn.addView(hour);
         touch(timeBtn,0,16,0,this::pickTime);dt.addView(timeBtn);when.addView(dt);
         rule(when);
-        LinearLayout repeatRow=row(when,REFRESH,draft.unit==Plan.WAKE?"Wake-up calls":"Repeat",summary(draft),CHEVRON,this::repeat);
+        LinearLayout repeatRow=row(when,REFRESH,draft.unit==Plan.WAKE?"Wake-up":"Repeat",summary(draft),CHEVRON,this::repeat);
         TextView repeatNote=(TextView)repeatRow.getTag();
         if(sun){space(body,14);body.addView(who);}
         if(voice)heading("Call behavior");
-        TextView hint=text(draft.auto?"Dials automatically at the scheduled time.":"Tap the reminder to call when ready.",13,430,c.muted);pad(hint,4,10);
+        TextView hint=text(draft.auto?"Your phone dials at the time you choose.":"Use the notification to call when ready.",13,430,c.muted);pad(hint,4,10);
         LinearLayout how=box(false);how.setBackground(shape(c.surface,sun?25:19,sun?0:c.border));
         boolean dual=needsLine();String line=dual?"Choose a SIM for automatic dialing":"Phone default";
         LinearLayout simRow=row(how,PHONE,"SIM card",draft.account.isEmpty()?(draft.auto?line:"Phone default"):draft.sim,CHEVRON,this::selectSim);rule(how);
@@ -437,7 +454,7 @@ public final class MainActivity extends Activity {
         LinearLayout extras=box(false);
         if(voice)body.addView(segments(new String[]{"Auto call","Reminder"},draft.auto?0:1,k->{
             draft.auto=k==0;
-            Motion.update(hint,draft.auto?"Dials automatically at the scheduled time.":"Tap the reminder to call when ready.");
+            Motion.update(hint,draft.auto?"Your phone dials at the time you choose.":"Use the notification to call when ready.");
             Motion.update(simText,draft.account.isEmpty()?(draft.auto?line:"Phone default"):draft.sim);
             Motion.update(repeatNote,summary(draft));
             if(draft.id==0){Motion.update(footerLabel,draft.auto?"Schedule call":"Set reminder");((View)footerLabel.getParent()).setContentDescription(footerLabel.getText());}
@@ -726,6 +743,44 @@ public final class MainActivity extends Activity {
         for(int i=0;i<accounts.size();i++){options[i+1]=engine.label(accounts.get(i),i);if(engine.key(accounts.get(i)).equals(draft.account))active=i+1;}
         choice("SIM card",options,active,k->{draft.account=k==0?"":engine.key(accounts.get(k-1));draft.sim=options[k];render(true);});
     }
+    void runRow(LinearLayout sheetBody,Plan p){
+        row(sheetBody,BOLT,"Run now",p.auto?"Call once":"Send one reminder",null,()->{close();runNow(p);});
+    }
+    void runNow(Plan source){
+        Plan once=source.immediate();
+        if(once.number.isEmpty()){
+            if(page==1){numberField.setError("Enter a phone number with 5–15 digits.");numberField.requestFocus();}
+            else message("Check the phone number.");
+            return;
+        }
+        if(once.auto&&!engine.phone()){phonePermission();return;}
+        if((once.auto||engine.phone())&&!engine.valid(once)){message("Emergency and service numbers are unavailable.");return;}
+        if(!once.auto&&!engine.notifications()){notificationPermission();return;}
+        if(once.auto&&once.timer>0){
+            if(!engine.notifications()){notificationPermission();return;}
+            if(!engine.exact()){exactPermission();return;}
+        }
+        if(!once.auto){dispatchOnce(once);return;}
+        List<PhoneAccountHandle> lines=engine.accounts();
+        boolean missing=!once.account.isEmpty()&&lines.stream().noneMatch(h->engine.key(h).equals(once.account));
+        if(missing||once.account.isEmpty()&&needsLine()){
+            if(lines.isEmpty()){message("No SIM available.");return;}
+            String[] labels=new String[lines.size()];
+            for(int i=0;i<lines.size();i++)labels[i]=engine.label(lines.get(i),i);
+            choice("Choose a SIM",labels,-1,k->{
+                once.account=engine.key(lines.get(k));once.sim=labels[k];confirmRun(once);
+            });
+        }else confirmRun(once);
+    }
+    void confirmRun(Plan once){
+        String line=once.account.isEmpty()?"Phone default":once.sim;
+        confirm("Call now?",once.number+(once.ext.isEmpty()?"":"  ·  Ext. "+once.ext)+"\n"+line+
+            (once.speaker?"  ·  Speaker on":"")+"\n\nOne call only. Your schedule stays the same.","Call now",()->dispatchOnce(once));
+    }
+    void dispatchOnce(Plan once){
+        String error=engine.runNow(once);
+        message(error!=null?error:once.auto?"Dial requested":"Reminder sent");
+    }
     boolean canSave(Plan p){
         if(!engine.exact()){exactPermission();return false;}
         if(!engine.notifications()){notificationPermission();return false;}
@@ -813,14 +868,14 @@ public final class MainActivity extends Activity {
             rule(s);row(s,REFRESH,"Test repeat","Two reminders, one minute apart",CHEVRON,()->{close();test(true);});
             show();
         });
-        rule(l);row(l,INFO,"About & GitHub","Call Scheduler · 1.2.0",CHEVRON,()->go(6));
+        rule(l);row(l,INFO,"About & GitHub","Call Scheduler · 1.3.0",CHEVRON,()->go(6));
     }
     void identity(){
         LinearLayout banner=box(true);banner.setBackground(shape(c.wash,26,0));pad(banner,17,19);
         ImageView mark=new ImageView(this);mark.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
         banner.addView(mark,lp(d(68),d(68)));gap(banner,12);LinearLayout copy=box(false);
         copy.addView(text("Call Scheduler",21,650,c.ink));space(copy,5);
-        copy.addView(text("Version 1.2.0",14,510,c.muted));banner.addView(copy,weight());body.addView(banner);
+        copy.addView(text("Version 1.3.0",14,510,c.muted));banner.addView(copy,weight());body.addView(banner);
     }
     void about(){
         space(body,10);identity();heading("Project");
@@ -857,6 +912,7 @@ public final class MainActivity extends Activity {
         sample.addView(text("Wake-up  ·  Growing gaps",13,480,c.muted));body.addView(sample);
         heading("Scheduling");LinearLayout basics=card(body);
         help(basics,PHONE,"Schedule a call","Tap +, pick a contact or type a number, then choose a future date and time. Select a SIM for unattended calls. Auto call asks Android to dial. Reminders wait for you to act.");
+        help(basics,BOLT,"Run now","Tap Run now in the editor, a schedule’s menu or a History entry. Reminders appear immediately. For a call, check the number and SIM, then tap Call now. This runs once without saving edits, starting retries or changing your schedule.");
         help(basics,REFRESH,"Repeat and limits","Open Repeat. Choose a frequency and use − or + to change it. Tap a number to type. The first call counts toward the limit. Apply repeat returns to your draft. Back discards changes on this page.");
         help(basics,BELL,"Wake-up calls","Pick Wake-up and choose a single morning or weekdays. Fixed uses the same gap each time. Growing uses 2, 3, 5 and then 10 minutes between attempts. Each selected morning starts fresh.");
         help(basics,STOP,"Stop early","Tap Stop retries in the notification or on the schedule. Stop on connection checks Call Log before the next try. Voicemail may count. Missing records or a busy phone stop wake-up retries as a precaution.");

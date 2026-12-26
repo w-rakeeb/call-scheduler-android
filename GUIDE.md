@@ -6,6 +6,16 @@
 
 Open **Settings → Test alarms**. **One reminder** fires after 15 seconds. **Test repeat** adds a second notification a minute after the first. Neither test places a call. For the repeat test, try **Stop retries** after the first notification.
 
+## Run now
+
+Open the editor, a saved schedule’s **⋯** menu, or a **History** entry. Tap **Run now**.
+
+- **Reminder** posts one notification immediately. Use its actions to call or snooze for five minutes.
+- **Auto call** shows the number and line. Choose a SIM if prompted, then tap **Call now** to dial once. Cancel to leave the phone idle. Usual carrier rates apply.
+- In the editor, Run now uses the current number, note and settings, including unsaved changes. It leaves the draft open. Use **Schedule call**, **Set reminder** or **Save changes** separately to save it.
+- A manual run never starts a repeat series, resumes a paused schedule or consumes a retry. The next scheduled time stays in place. Pause or stop an existing routine separately if you want to cancel it.
+- History shows the result of the request. A dial request does not confirm that someone answered.
+
 ## Schedule a call or reminder
 
 1. Choose a quick action on the Daybreak home screen. If schedules already exist, tap **+**. In Classic, use **Schedule call**.

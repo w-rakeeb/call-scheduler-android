@@ -1,5 +1,12 @@
 # Changes
 
+## 1.3.0
+
+- Run a call or reminder once from a draft, a saved schedule or History. Scheduled times and repeat counts stay in place.
+- Confirm the number and SIM before an immediate call. A reminder appears immediately.
+- Aligned page headings, simplified schedule summaries and improved the date, editor actions and time labels on narrow screens.
+- Fixed the History header after switching tabs and added Run now to the in-app guide.
+
 ## 1.2.0
 
 - Added the Daybreak sunrise icon, an in-app guide, and project and owner links.

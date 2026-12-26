@@ -1,35 +1,46 @@
-<div align="center">
-  <img src="docs/mark.svg" width="96" alt="Call Scheduler sunrise and handset">
-  <h1>Call Scheduler</h1>
-  <p>Schedule a call, get a reminder, or plan a morning wake-up routine on Android.</p>
-  <p><strong><a href="https://github.com/w-rakeeb/call-scheduler-android/releases/latest/download/Call-Scheduler.apk">Download APK</a></strong> &nbsp; · &nbsp; <a href="GUIDE.md">User guide</a> &nbsp; · &nbsp; <a href="https://github.com/w-rakeeb/call-scheduler-android/releases">Releases</a></p>
-  <p>Android 8.0+ &nbsp; · &nbsp; No account &nbsp; · &nbsp; No ads &nbsp; · &nbsp; No scheduling quota</p>
-</div>
+# Call Scheduler for Android
 
-<p align="center">
-  <img src="docs/screenshots/home.png" width="30%" alt="Daybreak home with three quick actions">
-  <img src="docs/screenshots/editor.png" width="30%" alt="Call editor with time, contact, SIM and speakerphone options">
-  <img src="docs/screenshots/wake-up.png" width="30%" alt="Weekday wake-up routine with growing retry gaps">
-</p>
+[![Call Scheduler for Android with two scheduled calls in the Daybreak layout](docs/showcase/cover.jpg)](https://call-scheduler-android.vercel.app/)
 
-## Get started
+<p align="center"><strong><a href="https://github.com/w-rakeeb/call-scheduler-android/releases/latest/download/Call-Scheduler.apk">Download APK</a></strong> &nbsp; · &nbsp; <a href="https://call-scheduler-android.vercel.app/">Website &amp; interactive tour</a> &nbsp; · &nbsp; <a href="GUIDE.md">User guide</a> &nbsp; · &nbsp; <a href="https://github.com/w-rakeeb/call-scheduler-android/releases">Releases</a></p>
 
-1. Install **Call-Scheduler.apk** from the [latest release](https://github.com/w-rakeeb/call-scheduler-android/releases/latest). If prompted, allow installation from your browser or file manager for this install.
-2. Open **Settings** in Call Scheduler. Allow notifications and exact alarms when requested. Phone access is needed for automatic dialing.
-3. Try **Settings → Test alarms → One reminder**. A notification should arrive after 15 seconds. The test does not dial.
-4. Pick **Auto call**, **Wake-up calls**, or **Reminder**. Choose the time and number, check the SIM and repeat settings, then save.
+Schedule an automatic call, get a reminder or plan a morning wake-up routine. The Android app works locally without ads, an account or a paid attempt limit.
 
-## What you can schedule
+## Start in under a minute
 
-| Mode | What happens |
+1. Install **[Call-Scheduler.apk](https://github.com/w-rakeeb/call-scheduler-android/releases/latest/download/Call-Scheduler.apk)** from [GitHub Releases](https://github.com/w-rakeeb/call-scheduler-android/releases/latest). The release includes a SHA-256 checksum. For updates, install over the previous official version.
+2. Open **Settings**. Enable Notifications and Alarms & reminders. For automatic calling, also allow Phone and choose the SIM you want to use.
+3. Try **Settings → Test alarms → One reminder**. A notification should arrive after 15 seconds. This test never dials.
+
+## Run now
+
+[![Call editor and History on two phones. Run now appears separately from Save changes and Schedule again.](docs/showcase/run-now.jpg)](GUIDE.md#run-now)
+
+Use **Run now** from a draft, a schedule’s **⋯** menu or a History entry. A reminder appears immediately. For an automatic call, review the number and line, then choose **Call now**.
+
+The action runs once. Your saved schedule, pause state, next alarm and retry count stay in place. Tapping Run now does not save an unfinished draft.
+
+## Wake-up routines
+
+[![Five wake-up attempts with growing gaps at 7:00, 7:02, 7:05, 7:10 and 7:20](docs/showcase/wake-up.jpg)](https://call-scheduler-android.vercel.app/#routine)
+
+Choose one morning or specific weekdays. Set a limit, skip dates and use **Stop retries** to finish the current session early. **Stop on connection** optionally checks the call log before retrying. Voicemail can count as an answer. Only schedule repeated calls with the recipient’s agreement.
+
+| What you want | What to choose |
 | --- | --- |
-| Auto call | Asks Android to dial a number at the scheduled time. Choose a SIM on dual-SIM phones. Normal carrier charges apply. |
-| Reminder | Sends a notification. Snooze it for five minutes or use the available dialing action. |
-| Wake-up | Runs a bounded series on one morning or selected weekdays. Skip dates, choose fixed or growing gaps, and stop the remaining attempts from the notification. |
+| Dial automatically | **Auto call** with your preferred SIM, speakerphone and optional extension. Normal carrier rates apply. |
+| Decide when to dial | **Reminder** with a note. Call or snooze for five minutes from the notification. |
+| Keep a routine | **Repeat** by minute, hour, day, week, weekday or month. Preview future times and set a limit or end date. |
+| Handle a busy line | Choose to skip, defer or post a reminder when already on another call. Wake-up routines stop if the phone is busy. |
+| Track elapsed time | The optional **Call timer** alerts from the dial request. It does not hang up. |
 
-A five-call **Growing** routine starting at 7 AM tries at 7:00, 7:02, 7:05, 7:10 and 7:20. Stop on connection can end retries earlier. Voicemail can count as connected. Schedule repeated calls only with the recipient’s agreement.
+## Appearance
 
-You can also choose minute, hour, day, week or month intervals, a count limit, an inclusive end date and individual weekdays. The editor previews upcoming times. Daybreak and Classic include light, dark and system modes with 14 palettes.
+[![Daybreak and Classic appearance controls with 14 color palettes](docs/showcase/appearance.jpg)](https://call-scheduler-android.vercel.app/#tour)
+
+[Schedule](docs/screenshots/home.png) · [Editor](docs/screenshots/editor.png) · [History actions](docs/screenshots/options.png) · [Wake-up](docs/screenshots/wake-up.png) · [Settings](docs/screenshots/settings.png) · [Guide](docs/screenshots/guide.png)
+
+The images show real Android screens in device mockups with sample schedules and a standardized status bar. No personal contacts or call history are shown.
 
 ## Compatibility and privacy
 
@@ -49,6 +60,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1
 The script runs the Java scheduling tests, builds the APK and verifies its signature. The output is `release/Call Scheduler.apk`. The first local build creates its own signing key under `work/`. Keep that folder private and back up the key for future updates. A locally signed build cannot update the published app in place.
 
 The source builds offline with the bundled open fonts. Two Classic typefaces fall back to Inter unless installed separately. See [credits and optional fonts](NOTICE.md).
+
+## Website
+
+The [product site](https://call-scheduler-android.vercel.app/) is in [website/](website/). Open `website/index.html` in a browser to preview it locally. Deploy only the `website` directory as a static site. It uses local fonts, artwork and app screenshots. No build or secrets are required.
 
 ## Feedback
 

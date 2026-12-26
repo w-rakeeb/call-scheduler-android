@@ -10,7 +10,7 @@ import android.graphics.drawable.Drawable;
 
 final class Glyph extends Drawable {
     enum Mark { PHONE, CLOCK, PLUS, CALENDAR, NOTE, PERSON, PAUSE, PLAY, BELL,  ACTIVITY, APPS, SYSTEM, DISABLED, SEARCH, CLOSE, REFRESH, BATTERY, CHEVRON,
-        BACK, PRESET, SELECT, CHECK, SQUARE, MORE, LINK, STOP, SLIDERS, RESTORE, TRASH, OPEN, PALETTE, SETTINGS, INFO, MOON, COPY, GITHUB }
+        BACK, PRESET, SELECT, CHECK, SQUARE, MORE, BOLT, LINK, STOP, SLIDERS, RESTORE, TRASH, OPEN, PALETTE, SETTINGS, INFO, MOON, COPY, GITHUB }
 
     private final Mark mark;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -38,6 +38,7 @@ final class Glyph extends Drawable {
             case NOTE:box(canvas,4,3,20,21,3);line(canvas,8,8,16,8);line(canvas,8,12,16,12);line(canvas,8,16,13,16);break;
             case PERSON:canvas.drawCircle(12,8,4,paint);canvas.drawArc(4,15,20,26,180,180,false,paint);break;
             case PAUSE:line(canvas,8,5,8,19);line(canvas,16,5,16,19);break;
+            case BOLT:line(canvas,13.5f,2,4,14,11,14,10.5f,22,20,9.5f,13,9.5f,13.5f,2);break;
             case PLAY:line(canvas,6,4,19,12,6,20,6,4);break;
             case BELL:line(canvas,4,17,6,13,6,9,7,6,10,4,14,4,17,6,18,9,18,13,20,17,4,17);line(canvas,10,20,12,21,14,20);break;
             case ACTIVITY:

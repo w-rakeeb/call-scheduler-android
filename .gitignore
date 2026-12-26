@@ -10,3 +10,7 @@ local.properties
 *.keystore
 *.log
 .idea/
+.vercel/
+.env*
+.taste-skill/
+node_modules/

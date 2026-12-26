@@ -28,6 +28,14 @@ final class Plan {
     boolean enabled=true,auto=true,speaker,sound=true,vibrate=true;
     String title="",number="",ext="",note="",account="",sim="",result="";
     String name(){return title.isEmpty()?number:title;}
+    // A manual run has its own notification and timer, never a recurrence or a saved alarm.
+    Plan immediate(){
+        Plan once=new Plan();
+        once.number=normalize(number);once.title=title;once.note=note;once.ext=ext;
+        once.auto=auto;once.speaker=speaker;once.account=account;once.sim=sim;
+        once.sound=sound;once.vibrate=vibrate;once.timer=timer;
+        return once;
+    }
     static String normalize(String input){
         String n=input.replaceAll("[\\s().-]","");
         return n.matches("\\+?[0-9]{5,15}")?n:"";

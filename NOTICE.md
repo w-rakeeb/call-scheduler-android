@@ -1,6 +1,6 @@
 # Credits and notices
 
-Call Scheduler is maintained by [w-rakeeb](https://github.com/w-rakeeb). Its interface builds on the author’s [Mic Control](https://github.com/w-rakeeb/mic-control-android) and [Running Services](https://github.com/w-rakeeb/running-services) projects. Daybreak artwork and the handset sunrise icon are drawn with vector paths.
+Call Scheduler is maintained by [w-rakeeb](https://github.com/w-rakeeb). Its interface builds on the author’s [Mic Control](https://github.com/w-rakeeb/mic-control-android) and [Running Services](https://github.com/w-rakeeb/running-services) projects. The handset sunrise icon is drawn with vector paths. The website and release artwork use an original mountain sunrise, CSS device frames and sample Android screens. The website includes a copy of [Geist and its license](website/assets/Geist-OFL.txt).
 
 ## Fonts
 

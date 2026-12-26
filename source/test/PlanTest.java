@@ -13,6 +13,19 @@ public class PlanTest {
         assert recurring.enabled&&recurring.used==1&&recurring.due==p.anchor+60000;
         recurring.enabled=false;recurring.advance(p.anchor+60030,zone);
         assert !recurring.enabled&&recurring.used==2&&recurring.due==0;
+        Plan source=new Plan();source.id=444;source.enabled=false;source.unit=Plan.WAKE;
+        source.used=2;source.limit=5;source.days=31;source.skipped.add(50L);source.stopConnected=true;
+        source.anchor=source.due=p.anchor;source.number="+1 (202) 555-0135";source.auto=false;
+        source.note="Check in";source.title="Morning";source.sound=false;source.vibrate=false;
+        source.speaker=true;source.account="sim1";source.timer=90;source.ext="12";
+        Plan now=source.immediate();
+        assert now.id==0&&now.unit==Plan.ONCE&&now.due==0&&now.limit==0&&now.days==0;
+        assert !now.auto&&!now.sound&&!now.vibrate&&!now.stopConnected&&now.skipped.isEmpty();
+        assert now.number.equals("+12025550135")&&now.speaker&&now.account.equals("sim1")&&now.timer==90;
+        assert now.ext.equals("12")&&now.title.equals("Morning")&&now.note.equals("Check in");
+        now.id=445;now.due=now.anchor=p.anchor;now.advance(now.due+1,zone);
+        assert !now.enabled&&now.due==0&&!source.enabled&&source.due==p.anchor&&source.used==2&&source.id==444;
+        source.auto=true;assert source.immediate().auto;
         Plan wake=new Plan();wake.unit=Plan.WAKE;wake.interval=2;wake.limit=5;wake.days=31;
         wake.anchor=wake.due=p.anchor;
         for(int n=0;n<4;n++){
@@ -68,6 +81,6 @@ public class PlanTest {
         assert Plan.normalize("+1 (202) 555-0135").equals("+12025550135");
         for(String invalid:new String[]{"","999","911","*123#","555555;100","555555,123","11+2222","1234567890123456"})
             assert Plan.normalize(invalid).isEmpty();
-        System.out.println("PASS: recurrence, end dates, fixed and growing gaps, exceptions, manual stop, next weekday, daily reset, midnight, limits, missed alarms, leap month, DST and number validation");
+        System.out.println("PASS: independent instant runs, recurrence, end dates, fixed and growing gaps, exceptions, manual stop, next weekday, daily reset, midnight, limits, missed alarms, leap month, DST and number validation");
     }
 }
