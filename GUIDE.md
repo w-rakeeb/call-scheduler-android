@@ -1,8 +1,12 @@
 # Call Scheduler guide
 
-[Download the APK](https://github.com/w-rakeeb/call-scheduler-android/releases/latest) · [Project home](README.md)
+[Download the APK](https://github.com/w-rakeeb/call-scheduler-android/releases/latest/download/Call-Scheduler.apk) · [Project home](README.md) · [Interactive tour](https://call-scheduler-android.vercel.app/#tour) · [Support](SUPPORT.md)
+
+[Run now](#run-now) · [Schedule](#schedule-a-call-or-reminder) · [Wake-up calls](#wake-up-calls) · [Other repeats](#other-repeats) · [Permissions](#permissions-and-privacy)
 
 ## First run
+
+Install the [official release](https://github.com/w-rakeeb/call-scheduler-android/releases/latest). Open **Settings** and allow **Notifications** and **Alarms & reminders**. For automatic calling, allow **Phone** and choose a line. You can leave **Call Log** off unless you use Stop on connection.
 
 Open **Settings → Test alarms**. **One reminder** fires after 15 seconds. **Test repeat** adds a second notification a minute after the first. Neither test places a call. For the repeat test, try **Stop retries** after the first notification.
 
@@ -22,7 +26,7 @@ Open the editor, a saved schedule’s **⋯** menu, or a **History** entry. Tap 
 2. Tap the time and date. Enter a phone number or choose a contact. A title is optional. The app accepts 5–15 digits and an optional leading plus sign. Service codes and emergency numbers are excluded from automatic calling.
 3. Choose **Auto call** to dial automatically or **Reminder** to decide later. Notifications can be snoozed for five minutes. Your Android version, dialer and permissions determine which dialing action appears.
 4. For unattended calling, select a specific SIM, especially if your phone normally asks you to choose. Speakerphone requests the loudspeaker when dialing. Headsets and phone software can override that request.
-5. Tap **Repeat** or **Wake-up calls** to change the pattern. Review the preview and tap **Apply repeat**. Back discards edits to the pattern.
+5. Tap **Repeat** or **Wake-up** to change the pattern. Review the preview and tap **Apply repeat**. Back discards edits to the pattern.
 6. Add an optional note, then save. Review the confirmation for repeating automatic calls. Carrier charges can apply to each attempt.
 
 ## Wake-up calls
@@ -49,7 +53,7 @@ Growing gaps are 2, 3, 5, then 10 minutes. Later gaps stay at 10 minutes. A seri
 
 Choose **Repeat → Repeat**, then pick minutes, hours, days, weeks, months or selected weekdays. Tap the minus and plus controls, or type a value in the middle. The first occurrence counts toward the total. Turn **Limit repeats** off to remove the count limit. If an end date is set, the schedule stops when either condition is reached. The end date is inclusive.
 
-Minute and hour intervals use elapsed time. Day, week and month schedules use the device’s local calendar. Shorter months use their last available day. Review important schedules after travel or changes to the device clock.
+Minute and hour intervals use elapsed time. Day, week and month schedules use the device’s local calendar. Shorter months use their last available day. If a monthly call normally falls on the 31st, check the next date before saving edits in a shorter month. Saving can make the shorter month’s date the new monthly repeat day. Review important schedules after travel or changes to the device clock.
 
 ## Advanced controls
 
@@ -73,6 +77,8 @@ Under **Settings → Appearance**, choose **Daybreak** for the landscape and flo
 </p>
 
 ## Permissions and privacy
+
+[Data storage, retention and deletion](PRIVACY.md) · [Verify the APK](SECURITY.md#verify-the-apk)
 
 | Access | Purpose |
 | --- | --- |

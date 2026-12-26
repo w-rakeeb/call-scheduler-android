@@ -1,0 +1,55 @@
+# Working on Call Scheduler
+
+[Project home](README.md) · [User guide](GUIDE.md) · [Report an issue](SUPPORT.md) · [Project rights](NOTICE.md#project-code)
+
+For a bug, start with the smallest example that reproduces it. A feature suggestion is easiest to evaluate when it describes a specific schedule, the outcome you wanted and what happened instead. Use sample data in every public post.
+
+## Build on Windows
+
+Use a JDK 21 installation, Android SDK Platform 36 and Android SDK Build Tools 36.0.0. Run the following from the repository root with `JAVA_HOME` and `ANDROID_HOME` set.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1
+```
+
+Alternatively, pass the SDK and JDK directories to the script with `-Sdk` and `-Jdk`. [Build.ps1](Build.ps1) compiles the Java app and resources, runs the scheduling tests, creates the APK and verifies its signature. With the toolchain installed, the Android build works offline.
+
+| Path | Purpose |
+| --- | --- |
+| [MainActivity.java](source/java/MainActivity.java) | Screens, schedule editor, validation and settings |
+| [Plan.java](source/java/Plan.java) | Recurrence, exceptions and wake-up attempts |
+| [Engine.java](source/java/Engine.java) · [Receiver.java](source/java/Receiver.java) | Alarms, notifications, call requests and restoration |
+| [Store.java](source/java/Store.java) | Local schedules, preferences and history |
+| [PlanTest.java](source/test/PlanTest.java) | Assertions for scheduling and one-time actions |
+| [AndroidManifest.xml](source/AndroidManifest.xml) | Android version requirements, permissions and components |
+| [website/](website/) | Static product site, type and campaign artwork |
+
+### Local builds and updates
+
+The output is `release/Call Scheduler.apk`. A first build generates a signing key and password in `work/`. Keep these private and backed up. Avoid committing build output, credentials, personal screenshots or device logs.
+
+A locally signed APK cannot update the official installation. Use an emulator or a separate test device. Uninstalling an existing copy removes its local data. For normal use, [download the signed release](https://github.com/w-rakeeb/call-scheduler-android/releases/latest).
+
+The public source includes open fonts. Two optional Classic typefaces fall back to Inter in a default source build. [Font credits and configuration](NOTICE.md#fonts).
+
+## Testing
+
+The automated tests cover independent manual runs, fixed and growing gaps, count limits, date exceptions, end dates, calendar boundaries and number validation. Review changes to the next due time, attempt count and enabled state together.
+
+For a manual check without dialing, use a test installation.
+
+1. Open **Settings → Test alarms → One reminder** and check delivery after 15 seconds.
+2. Select **Test repeat**. Stop retries after the first notification and verify the second never appears.
+3. Create a **Reminder** with a fictional number and a future time. Tap **Run now**. Check that History records one reminder and the original due time stays in place. Leave the dialing action alone.
+4. Preview a five-attempt **Wake-up** routine at 7 AM. Compare fixed two-minute gaps with growing gaps. Check the start and finish times in the [guide](GUIDE.md#wake-up-calls).
+5. Check Daybreak and Classic with light and dark modes, a narrow screen and larger text.
+
+The official v1.3.0 build was installed on a OnePlus 15 running Android 17. The manual Run now checks used an isolated preview installation with sample data. The call confirmation was canceled before dialing. Carrier behavior, manufacturer power management and other Android versions can vary.
+
+## Proposing a change
+
+Keep related edits together. Describe the user-visible behavior before and after, include the tests you ran and mention any new permissions. For UI work, show both light and dark screenshots using sample data. For changes to timing, include a concrete date, time zone and expected sequence in the tests. Read the [existing project terms](NOTICE.md#project-code) before reusing code.
+
+## Website
+
+Open [website/index.html](website/index.html) locally in a browser. No package installation or build step is needed. The [published site](https://call-scheduler-android.vercel.app/) uses the contents of `website/` as its deployment root. Keep environment files and local Vercel settings out of the repository.
