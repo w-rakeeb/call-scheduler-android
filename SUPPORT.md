@@ -21,6 +21,8 @@ Open **Settings → Test alarms → One reminder**. Keep notifications enabled a
 
 [Search existing issues](https://github.com/w-rakeeb/call-scheduler-android/issues) or [open a report](https://github.com/w-rakeeb/call-scheduler-android/issues/new/choose). In the app, use **Settings → About & GitHub → Report an issue**.
 
+For a missing restore entry, check the skipped count, existing template names and the 250-event History limit. For a paused schedule, open its menu and check the next eligible date.
+
 Include the app version, Android version, device model, type of schedule, expected outcome and the result of the test reminder. For timing problems, include a sample time and time zone. **Never post exported schedules, real phone numbers, contact names, call logs, private notes or unredacted screenshots.**
 
 For sensitive reports, see [security and safe reporting](SECURITY.md#report-a-security-concern).

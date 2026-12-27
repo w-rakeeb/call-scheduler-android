@@ -21,7 +21,7 @@ A checksum identifies the file for one release. To check the signing certificate
 apksigner verify --verbose --print-certs .\Call-Scheduler.apk
 ```
 
-The **signing certificate SHA-256** for [v1.5.1](https://github.com/w-rakeeb/call-scheduler-android/releases/tag/v1.5.1) is
+The **signing certificate SHA-256** for [v1.6.0](https://github.com/w-rakeeb/call-scheduler-android/releases/tag/v1.6.0) is
 
 ```text
 38f6aee1e4a4a87a4f48fbe0810dd73c92248dc935622b720a92f0c2d47d4970

@@ -33,11 +33,16 @@ final class Engine {
         try(Cursor rows=c.getContentResolver().query(Calls.CONTENT_URI,new String[]{Calls.NUMBER,Calls.DURATION},
             Calls.TYPE+"=? AND "+Calls.DATE+">=? AND "+Calls.DATE+"<=?",
             new String[]{String.valueOf(Calls.OUTGOING_TYPE),String.valueOf(from),String.valueOf(to)},Calls.DATE+" ASC")){
+            boolean missed=false,unknown=false;
             if(rows!=null)while(rows.moveToNext()){
                 String n=rows.getString(0);
-                if(n!=null&&PhoneNumberUtils.compare(c,PhoneNumberUtils.extractNetworkPortion(n),p.number))
-                    return rows.isNull(1)?-1:rows.getLong(1)>0?1:0;
+                if(n!=null&&PhoneNumberUtils.compare(c,PhoneNumberUtils.extractNetworkPortion(n),p.number)){
+                    if(rows.isNull(1))unknown=true;
+                    else if(rows.getLong(1)>0)return 1;
+                    else missed=true;
+                }
             }
+            if(missed&&!unknown)return 0;
         }catch(RuntimeException ignored){}
         return -1;
     }

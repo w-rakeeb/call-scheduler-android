@@ -22,7 +22,7 @@ final class Plan {
         return unit!=WAKE||local(start,zone).toLocalDate().equals(local(start+seriesMinutes()*60000L,zone).toLocalDate());
     }
     boolean skipped(long time,ZoneId zone){return unit==WAKE&&skipped.contains(local(time,zone).toLocalDate().toEpochDay());}
-    long dialedAt, movedFrom, session;
+    long dialedAt, movedFrom, session, resumeDay;
     String fixedZone="",lastZone=ZoneId.systemDefault().getId();
     ZoneId zone(){return fixedZone.isEmpty()?ZoneId.systemDefault():ZoneId.of(fixedZone);}
     // Preserve calendar times across travel. A running series and elapsed intervals stay on their timeline.
@@ -81,6 +81,7 @@ final class Plan {
     static long millis(LocalDateTime local,ZoneId zone){return local.atZone(zone).toInstant().toEpochMilli();}
     static LocalDateTime local(long time,ZoneId zone){return Instant.ofEpochMilli(time).atZone(zone).toLocalDateTime();}
     void advance(long now,ZoneId zone){
+        resumeDay=0;
         long retry=retryAt(now);
         used++;deferrals=0;
         if(unit==WAKE){
@@ -94,6 +95,7 @@ final class Plan {
         enabled=due!=0;
     }
     void skipSession(long now,ZoneId zone){
+        resumeDay=0;
         long previous=due;
         used=0;deferrals=0;dialedAt=0;session=0;movedFrom=0;
         long end=local(previous,zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()-1;

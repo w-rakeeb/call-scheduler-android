@@ -17,7 +17,7 @@ final class Store {
                 .put("conflict",p.conflict).put("enabled",p.enabled).put("result",p.result)
                 .put("unit",p.unit).put("interval",p.interval).put("days",p.days).put("limit",p.limit)
                 .put("used",p.used).put("until",p.until).put("due",p.due).put("anchor",p.anchor)
-                .put("fixedZone",p.fixedZone).put("lastZone",p.lastZone).put("movedFrom",p.movedFrom).put("session",p.session)
+                .put("resumeDay",p.resumeDay).put("fixedZone",p.fixedZone).put("lastZone",p.lastZone).put("movedFrom",p.movedFrom).put("session",p.session)
                 .put("gradual",p.gradual).put("skipped",new JSONArray(p.skipped))
                 .put("dialedAt",p.dialedAt).put("stopConnected",p.stopConnected).put("deferrals",p.deferrals).toString();
         }catch(JSONException e){throw new IllegalArgumentException(e);}
@@ -33,7 +33,7 @@ final class Store {
             p.enabled=o.getBoolean("enabled");p.result=o.getString("result");p.unit=o.getInt("unit");
             p.interval=o.getInt("interval");p.days=o.getInt("days");p.limit=o.getInt("limit");
             p.used=o.getInt("used");p.until=o.getLong("until");p.due=o.getLong("due");p.anchor=o.getLong("anchor");
-            p.fixedZone=o.optString("fixedZone");p.lastZone=o.optString("lastZone",p.lastZone);
+            p.resumeDay=o.optLong("resumeDay");p.fixedZone=o.optString("fixedZone");p.lastZone=o.optString("lastZone",p.lastZone);
             p.movedFrom=o.optLong("movedFrom");p.session=o.optLong("session");
             p.gradual=o.optBoolean("gradual");JSONArray dates=o.optJSONArray("skipped");
             if(dates!=null)for(int i=0;i<dates.length();i++)p.skipped.add(dates.getLong(i));

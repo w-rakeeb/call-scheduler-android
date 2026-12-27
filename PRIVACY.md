@@ -2,11 +2,13 @@
 
 [Project home](README.md) · [Permission setup](GUIDE.md#permissions-and-privacy) · [APK verification](SECURITY.md)
 
-This page describes **Call Scheduler 1.5.0** for Android, package `com.wrakeeb.callscheduler`.
+This page describes **Call Scheduler 1.6.0** for Android, package `com.wrakeeb.callscheduler`.
 
 ## What stays on your phone
 
-The Android app has no internet permission, analytics, advertising or cloud account. It uses private app storage for your schedules, contact templates, settings and the most recent **250 history entries**. A history entry can include a snapshot of a schedule, including its number, title, note, line and timing. This is how **Schedule again** can reopen the details.
+The Android app has no internet permission, analytics, advertising or cloud account. It uses private app storage for your schedules, favorites, contact templates, settings and the most recent **250 history entries**. A history entry can include a snapshot of a schedule, including its number, title, note, line and timing. This is how **Schedule again** can reopen the details.
+
+A favorite stores its name and number separately. If you select a photo in the system picker, the app stores a 192 × 192 thumbnail in private storage. Remove a photo or favorite from its profile to erase the thumbnail. The original image stays with its provider. A profile uses only schedules and activity already in Call Scheduler.
 
 Deleting a schedule leaves its past activity in History. Use **History → Clear history** to remove that activity and dismiss past reminders while keeping future schedules. Clearing app data or uninstalling removes the app’s records. The app disables automatic backup and excludes its preferences from cloud backup and device transfer.
 
@@ -14,7 +16,7 @@ Deleting a schedule leaves its past activity in History. Use **History → Clear
 
 **Privacy mode** clears current alerts, masks identifying details in notifications and on the home screen widget, and blocks app screenshots and Recents previews. It leaves contact information visible when you open the app. The dialer and carrier keep their own records.
 
-**Export schedules** writes a readable JSON file to a destination you select in the Android file picker. It contains selected names, phone numbers, notes and timing preferences. History, templates and SIM identifiers are excluded. A cloud storage provider may sync the file. Keep it private and delete it separately when finished. Imported schedules are added as paused copies.
+**Export schedules** writes a readable JSON file to a destination you select in the Android file picker. It contains selected names, phone numbers, notes and timing preferences. Templates and History are off by default. If selected, they include all saved entries in that category, including numbers and notes from other schedules. Favorites, photos and SIM identifiers are excluded. A cloud storage provider may sync the file. Keep it private and delete it separately when finished. Imported schedules are added as paused copies.
 
 ## Why the app asks for access
 

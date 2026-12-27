@@ -82,6 +82,28 @@ Minute and hour intervals use elapsed time. Day, week and month schedules use th
 
 ## Daily tools
 
+### Favorites and profiles
+
+Open a schedule’s **⋯ → Contact profile → Add to favorites**. You can also open **Settings → Favorites** to find a number from your schedules or history. Profiles group records by the saved number. A number with and without a country code may appear separately.
+
+- Tap a favorite to start a fresh schedule. The name and number are filled in. Check the time, call type and line before saving.
+- Hold a favorite to open the profile, see its scheduled calls and review up to three recent events. **Manage** opens the list without a long press.
+- **Choose photo** saves a small copy on this phone. Removing the favorite also removes its photo. Schedules and history stay in place.
+
+### Shortcuts and conflicts
+
+Tap **+10 min** or **+30 min** to jump ahead from the current clock minute. **Tonight** selects 8 PM if still available. **Tomorrow** selects 9 AM the next day. These times use the schedule’s time zone. You can still adjust the date or clock before saving.
+
+When you save or resume an automatic call, a warning highlights another automatic call planned for the same minute in the first seven days from the proposed start. Planned retries count. Cancel to adjust the time or choose **Keep both**. Calls can run long, so different start minutes can still overlap. Busy-call handling applies when a call is due.
+
+### Taking a break
+
+Swipe right on a schedule to pause or resume it, or left for the menu. The same actions are available from **⋯**. Tap **Undo** within eight seconds after pausing or deleting. If the previous time has passed, the recovered schedule stays paused for review.
+
+Choose **Pause until** for a recurring schedule. Pick the first day you’re available. For example, a weekday call paused until Saturday resumes on Monday. Check the actual date and time before confirming. Skipped dates do not consume attempts. Choose **End pause early** to return to the next regular time. Single calls and one-day retry sessions have no later date to resume on.
+
+### Other tools
+
 - **Readiness check** in Settings checks alarms and notifications, the selected calling line and optional permissions used by active schedules. Test a reminder before relying on a new setup. Network service and manufacturer battery limits can still affect delivery.
 - **Home screen widget** in Settings opens the launcher’s pinning prompt where available. Tap the widget to open schedules. The button pauses the next schedule or stops the rest of an active retry series.
 - **Move next only** in a repeating schedule’s menu changes one time on the same date. The following regular occurrence keeps its time. A move cannot cross the next occurrence.
@@ -91,10 +113,10 @@ Minute and hour intervals use elapsed time. Day, week and month schedules use th
 
 ## Backup and restore
 
-1. Open **Settings → Backup and restore → Export schedules**. Turn off any schedules you want to leave out, tap **Choose file** and save the JSON file somewhere private.
-2. The file includes readable phone numbers, notes, times and repeat settings. It excludes History, templates and SIM identifiers. A running retry series exports its usual start time.
-3. On the destination phone choose **Restore schedules** and select the file. Confirm the number of copies. All imported schedules start paused. Existing schedules remain in place, so importing twice creates duplicates.
-4. Open each copy and check the recipient, time zone, date, repeat pattern and SIM before saving. Delete the file when you no longer need it.
+1. Open **Settings → Backup and restore → Export schedules**. Uncheck any schedules you want to leave out. Turn on **Templates** or **History** only if you want to include all entries in that category.
+2. Choose a private location. The JSON file is readable and can include phone numbers, notes, timing and activity. SIM identifiers, favorites and photos stay on the original phone. A running retry series exports its usual start time.
+3. Choose **Restore schedules** on the destination phone. Review how many entries will be added or skipped. Existing schedules and templates are preserved. Matching schedules, template names and history events are skipped. History keeps the newest 250 entries. Schedule-only backups from earlier releases also work.
+4. New schedules start paused. Open each copy and check the recipient, time zone, date, repeat pattern and SIM before saving. Delete the file when you no longer need it.
 
 ## Manage your schedules
 

@@ -3,6 +3,34 @@ import java.time.*;
 public class PlanTest {
     static ZoneId zone=ZoneId.of("Asia/Dhaka");
     static long at(String local){return Plan.millis(LocalDateTime.parse(local),zone);}
+    static void checkPolicy(){
+        long t=at("2026-12-18T09:10");
+        assert SchedulePolicy.shortcut(0,t+59000,zone)==t+600000;
+        assert SchedulePolicy.shortcut(1,t,zone)==t+1800000;
+        assert SchedulePolicy.shortcut(2,t,zone)==at("2026-12-18T20:00");
+        assert SchedulePolicy.shortcut(3,t,zone)==at("2026-12-19T09:00");
+        Plan a=new Plan();a.fixedZone=zone.getId();a.id=1;a.unit=Plan.DAYS;a.days=31;a.anchor=a.due=t;
+        LocalDate sat=LocalDate.of(2026,12,19);
+        assert SchedulePolicy.resumeAt(a,sat)==at("2026-12-21T09:10");
+        assert SchedulePolicy.resumeAt(a,sat.minusDays(1))==0;
+        a.until=sat.toEpochDay();assert SchedulePolicy.resumeAt(a,sat)==0;a.until=0;
+        Plan b=new Plan();b.id=2;b.anchor=b.due=at("2026-12-21T09:10")+59999;
+        java.util.List<Plan> saved=java.util.Collections.singletonList(b);
+        assert SchedulePolicy.overlap(a,saved).other==b;
+        assert SchedulePolicy.overlap(b,saved)==null;
+        b.enabled=false;assert SchedulePolicy.overlap(a,saved)==null;
+        b.enabled=true;b.auto=false;assert SchedulePolicy.overlap(a,saved)==null;b.auto=true;
+        b.due=t+7*86400000L;assert SchedulePolicy.overlap(a,saved)==null;
+        b.unit=Plan.WAKE;b.limit=3;b.interval=2;b.days=0;b.anchor=b.due=t-240000;
+        assert SchedulePolicy.overlap(a,saved).when==t;
+        b.limit=2;assert SchedulePolicy.overlap(a,saved)==null;
+        b.unit=Plan.MINUTE;b.interval=1;b.limit=5;
+        assert SchedulePolicy.overlap(a,saved).when==t;
+        b.used=1;assert SchedulePolicy.overlap(a,saved)==null;
+        b.limit=0;b.used=0;b.anchor=b.due=t-86400000L*200;
+        assert SchedulePolicy.overlap(a,saved).when==t;
+        a.resumeDay=sat.toEpochDay();a.advance(t,zone);assert a.resumeDay==0;
+    }
     public static void main(String[] args){
         for(Palette theme:Palette.values())assert theme.light!=null && theme.dark!=null : theme.label;
         Plan p=new Plan();
@@ -109,6 +137,7 @@ public class PlanTest {
         assert travel.follow(zone)&&travel.due==morning;
         travel.fixedZone=zone.getId();assert !travel.follow(bangkok)&&travel.due==morning;
         travel.fixedZone="";travel.unit=Plan.HOUR;assert travel.follow(bangkok)&&travel.due==morning;
-        System.out.println("PASS: calendar edits, early actions, overrides, late retry spacing, travel, independent instant runs, recurrence, end dates, fixed and growing gaps, exceptions, manual stop, next weekday, daily reset, midnight, limits, missed alarms, leap month, DST and number validation");
+        checkPolicy();
+        System.out.println("PASS: timing shortcuts, pause dates, overlap checks, calendar edits, early actions, overrides, late retry spacing, travel, independent instant runs, recurrence, end dates, fixed and growing gaps, exceptions, manual stop, next weekday, daily reset, midnight, limits, missed alarms, leap month, DST and number validation");
     }
 }

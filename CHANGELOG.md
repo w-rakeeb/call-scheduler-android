@@ -1,5 +1,18 @@
 # Changes
 
+## 1.6.0
+
+Pin the people you call often, pick a time in one tap and take a break from recurring calls without rebuilding the schedule.
+
+- **Favorites** shows a contact’s schedules and recent activity. Add a photo from the system picker or keep the initials.
+- **Quick times** offers 10 minutes, 30 minutes, tonight at 8 or tomorrow at 9 in the schedule’s time zone.
+- **Pause until** skips dates and keeps the original timing. Resume early from the schedule menu. Swipe right to pause or resume, left for options. Undo a pause or deletion for eight seconds.
+- **Overlap warnings** flag automatic calls planned for the same minute, including retries, across the seven days starting with the proposed call.
+- **Backups** can include templates and history. Review the counts before restoring. Matching entries are skipped and new schedules stay paused. Older schedule backups still work.
+- **Stop on connection** checks all matching records for a connection before allowing another retry. Voicemail may count as connected.
+
+Apricot remains the default. No new Android permissions are required.
+
 ## 1.5.1
 
 Apricot is now the signature theme. The call list, keypad and reminders use peach accents on graphite in dark mode and warm brown on cream in light mode.

@@ -27,7 +27,7 @@
 
 [![Maya Chen’s next scheduled call, with its note and Call now and Edit controls](docs/showcase/dial.png)](docs/showcase/8k/dial.png)
 
-<p align="center"><a href="https://call-scheduler-android.vercel.app/#tour">Explore 18 screens</a> · <a href="docs/showcase/8k">View the 8K artwork</a></p>
+<p align="center"><a href="https://call-scheduler-android.vercel.app/#tour">Explore 20 screens</a> · <a href="docs/showcase/8k">View the 8K artwork</a></p>
 
 ## Calls on your terms
 
@@ -40,7 +40,15 @@ You promised to call Maya at **2:30 PM** about a design proposal. Pick her conta
 | Call a little early | **Call now** | Check the number and SIM before dialing. A single run keeps the original schedule. |
 | Follow up every week | **Repeat** | Preview dates, set a limit and move one occurrence when plans change. |
 
-**New in 1.5.1** · [Apricot](docs/screenshots/themes.png) is the signature theme. Preview the call list in [dark](docs/screenshots/home.png) and [light](docs/screenshots/light.png) mode. Open the new gear icon to choose your colors.
+### New in 1.6.0
+
+Pin Maya in [Favorites](docs/screenshots/favorites.png). Tap her name to start a new schedule, or hold it to see her [upcoming calls and recent activity](docs/screenshots/profile.png). Pick **+10 min**, **+30 min**, **Tonight** or **Tomorrow** in the [time picker](docs/screenshots/editor.png).
+
+- Going away? Choose **Pause until** from the [schedule menu](docs/screenshots/options.png). The next eligible date appears before you confirm.
+- Planning two calls at once? A warning flags matching minutes across the first seven days, including retries.
+- Switching phones? [Back up](GUIDE.md#backup-and-restore) schedules with optional templates and history. Review new entries before adding them.
+
+[Apricot](docs/screenshots/themes.png) is the signature theme. Preview the call list in [dark](docs/screenshots/home.png) and [light](docs/screenshots/light.png) mode.
 
 Open the **Keypad** to enter a number or pick a contact. Choose **Schedule** to set a time, or **Call now** to review the number and line before dialing.
 
@@ -64,9 +72,9 @@ Use **Repeat → Retries** for a series of calls or reminders. Choose a limit an
 2. In **Settings**, enable **Notifications** and **Alarms & reminders**. Enable **Phone** if you want automatic dialing.
 3. Try **Settings → Test alarms → One reminder**. A notification should arrive after 15 seconds. The test never dials.
 
-**Compatibility** · Android 8.0 or newer. Automatic calls require a voice-capable device and a working line. Carrier rates apply. Devices without calling service can still use reminders. Version 1.5.1 was installed on a OnePlus 15 running Android 17. [Testing and limitations](CONTRIBUTING.md#testing).
+**Compatibility** · Android 8.0 or newer. Automatic calls require a voice-capable device and a working line. Carrier rates apply. Devices without calling service can still use reminders. Version 1.6.0 was installed on a OnePlus 15 running Android 17. [Testing and limitations](CONTRIBUTING.md#testing).
 
-**Privacy** · No account, ads, analytics or internet permission. Schedules, templates and the last 250 events live on your device. Manual exports include readable contact details. There is no paid attempt limit. [See what each permission does](PRIVACY.md).
+**Privacy** · No account, ads, analytics or internet permission. Schedules, favorites, templates and the last 250 events live on your device. Manual exports include readable contact details. There is no paid attempt limit. [See what each permission does](PRIVACY.md).
 
 ## Apricot in light and dark
 
