@@ -46,7 +46,7 @@ For a manual check without dialing, use a test installation.
 
 For a reminder with retries due within 30 minutes, count the first attempt early. Confirm that the second time stays in place. Stop retries and check the next date and grouped History. Test a one-time move followed by a note edit, a paused backup restore and notification masking. Use only synthetic data for screenshots and backups.
 
-The v1.5.0 checks used an Android 15 emulator and a OnePlus 15 running Android 17. The isolated test build blocked outgoing calls. No carrier call was placed during these checks. Carrier behavior, manufacturer power management and other Android versions can vary.
+The v1.5.1 checks used an Android 15 emulator and a OnePlus 15 running Android 17. The isolated test build blocked outgoing calls. No carrier call was placed during these checks. Carrier behavior, manufacturer power management and other Android versions can vary.
 
 ## Proposing a change
 

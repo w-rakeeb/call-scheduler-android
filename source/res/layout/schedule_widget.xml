@@ -4,13 +4,13 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="6dp">
         <TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="Call Scheduler" android:textColor="#83F2BE" android:textSize="14sp" android:singleLine="true" android:ellipsize="end"/>
+            android:text="Call Scheduler" android:textColor="#FFBC88" android:textSize="14sp" android:singleLine="true" android:ellipsize="end"/>
         <TextView android:id="@+id/when" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="Next call" android:textSize="22sp" android:textStyle="bold" android:textColor="#F6FFFA"
+            android:text="Next call" android:textSize="22sp" android:textStyle="bold" android:textColor="#FCF6F0"
             android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="22sp"
             android:singleLine="true"/>
     </LinearLayout>
     <TextView android:id="@+id/control" android:layout_width="match_parent" android:layout_height="44dp"
-        android:background="@drawable/widget_action" android:gravity="center" android:textColor="#09281F"
+        android:background="@drawable/widget_action" android:gravity="center" android:textColor="#381F11"
         android:text="Open schedules" android:textSize="14sp" android:textStyle="bold"/>
 </LinearLayout>

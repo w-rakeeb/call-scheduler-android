@@ -101,14 +101,19 @@ final class Glyph extends Drawable {
                 line(canvas,15,4,15,20);
                 break;
             case SETTINGS:
-                canvas.drawCircle(12,12,6,paint);
-                canvas.drawCircle(12,12,2,paint);
-                for (int turn=0;turn<8;turn++) {
-                    canvas.save();
-                    canvas.rotate(turn*45,12,12);
-                    line(canvas,12,3,12,6);
-                    canvas.restore();
+                // One rounded tooth, repeated around a 7.5-unit pitch circle.
+                Path tooth = new Path();
+                tooth.moveTo(8.25f,5.505f);
+                tooth.cubicTo(10.1f,4.44f,8.7f,2.15f,10.96f,2.15f);
+                tooth.lineTo(13.04f,2.15f);
+                tooth.cubicTo(15.3f,2.15f,13.9f,4.44f,15.75f,5.505f);
+                canvas.save();
+                for (int turn=0;turn<6;turn++) {
+                    canvas.drawPath(tooth,paint);
+                    canvas.rotate(60,12,12);
                 }
+                canvas.restore();
+                canvas.drawCircle(12,12,3.2f,paint);
                 break;
             case INFO:
                 canvas.drawCircle(12,12,8.5f,paint);

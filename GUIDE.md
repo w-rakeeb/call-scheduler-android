@@ -100,7 +100,9 @@ Minute and hour intervals use elapsed time. Day, week and month schedules use th
 
 Tap a schedule to edit it or use its menu to duplicate, pause, resume or delete it. History records actions and errors. **Dial requested** means Android received a call request. It cannot prove anyone answered. Tap a history item to schedule it again. Clear history removes local records and dismisses past notifications. It keeps upcoming schedules.
 
-Under **Settings → Appearance**, choose **Dial** for a contact-first call list and bottom toolbar or **Classic** for the original layout. Set system, light or dark mode. The two designs remember their own palette choices.
+Tap the gear at the top of the call list and open **Appearance**. Choose **Dial** for a contact-first call list with a bottom toolbar or **Classic** for the original layout. Select **System** to follow Android, or choose **Light** or **Dark**.
+
+**Apricot** is the default when you haven’t picked a palette. Each layout remembers its own selection. If you chose Mint or another palette before updating, tap **Apricot** at the top of the list to try the signature theme.
 
 <p align="center">
 <img src="docs/screenshots/settings.png" width="30%" alt="Settings">

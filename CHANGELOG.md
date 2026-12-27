@@ -1,5 +1,13 @@
 # Changes
 
+## 1.5.1
+
+Apricot is now the signature theme. The call list, keypad and reminders use peach accents on graphite in dark mode and warm brown on cream in light mode.
+
+- Open the new gear icon and choose **Appearance → Apricot**. Dial and Classic keep separate palette choices, including Mint.
+- The launcher and home screen widget now use the Apricot colors.
+- Fixed a crash when a saved palette name is no longer recognized. The app now falls back to Apricot.
+
 ## 1.5.0
 
 The new **Dial** layout puts people first. See the next contact, number, note and time together. Use **Call now** to review the number and line, or **Edit** to change the schedule.

@@ -10,6 +10,15 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape' && nav.classList.contains('open')){toggleMenu(false);menu.focus()}
 });
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const device=document.querySelector('.device');
+const modes=device.querySelectorAll('[data-mode]');
+modes.forEach(btn=>btn.addEventListener('click',()=>{
+  const light=btn.dataset.mode==='light';
+  modes.forEach(other=>other.setAttribute('aria-pressed',other===btn));
+  device.classList.toggle('light',light);
+  device.querySelector('img:first-child').setAttribute('aria-hidden',light);
+  device.querySelector('.day-screen').setAttribute('aria-hidden',!light);
+}));
 const preview=document.querySelector('#preview');
 const controls=document.querySelectorAll('.feature button');
 function move(el){

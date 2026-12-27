@@ -38,7 +38,7 @@ You promised to call Maya at **2:30 PM** about a design proposal. Pick her conta
 | Call a little early | **Call now** | Check the number and SIM before dialing. A single run keeps the original schedule. |
 | Follow up every week | **Repeat** | Preview dates, set a limit and move one occurrence when plans change. |
 
-**New in 1.5.0** · Open the [keypad](docs/screenshots/keypad.png) to start with a number or a contact. The [Dial layout](docs/screenshots/home.png) keeps your next call, its note and actions together. Tap an entry to edit it, or use its menu to duplicate, pause or save it as a template.
+**New in 1.5.1** · [Apricot](docs/screenshots/themes.png) is the signature theme. Preview the call list in [dark](docs/screenshots/home.png) and [light](docs/screenshots/light.png) mode. Open the new gear icon to choose your colors.
 
 ## When you need a second try
 
@@ -58,15 +58,15 @@ Use **Repeat → Retries** for a series of calls or reminders. Choose a limit an
 2. In **Settings**, enable **Notifications** and **Alarms & reminders**. Enable **Phone** if you want automatic dialing.
 3. Try **Settings → Test alarms → One reminder**. A notification should arrive after 15 seconds. The test never dials.
 
-**Compatibility** · Android 8.0 or newer. Automatic calls require a voice-capable device and a working line. Carrier rates apply. Devices without calling service can still use reminders. Version 1.5.0 was installed on a OnePlus 15 running Android 17. [Testing and limitations](CONTRIBUTING.md#testing).
+**Compatibility** · Android 8.0 or newer. Automatic calls require a voice-capable device and a working line. Carrier rates apply. Devices without calling service can still use reminders. Version 1.5.1 was installed on a OnePlus 15 running Android 17. [Testing and limitations](CONTRIBUTING.md#testing).
 
 **Privacy** · No account, ads, analytics or internet permission. Schedules, templates and the last 250 events live on your device. Manual exports include readable contact details. There is no paid attempt limit. [See what each permission does](PRIVACY.md).
 
-## Make it yours
+## Apricot in light and dark
 
-Open **Settings → Appearance** to switch between Dial and Classic. Choose from 15 palettes and use light, dark or system mode. Each layout remembers its own palette.
+Apricot pairs peach with graphite at night and warm brown with cream in light mode. In **Settings → Appearance**, choose a mode or follow Android. Dial and Classic each remember your selection from 15 palettes.
 
-[![Dial and Classic, light and dark modes, and palette choices on the Appearance screen](docs/showcase/appearance.png)](docs/screenshots/themes.png)
+[![Apricot in light mode beside the dark Appearance screen](docs/showcase/appearance.png)](docs/screenshots/themes.png)
 
 <details>
 <summary><strong>View all 18 app screens</strong></summary>

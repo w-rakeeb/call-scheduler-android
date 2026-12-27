@@ -105,7 +105,7 @@ public final class MainActivity extends Activity {
         return Build.VERSION.SDK_INT>=28?Typeface.create(family,weight,false):Typeface.create(family,weight>=600?Typeface.BOLD:Typeface.NORMAL);
     }
     Typeface font(Palette p,int weight,boolean display){
-        if(sun&&p==theme&&page!=3)p=display?Palette.GEIST:Palette.INTER;
+        if(sun&&p==theme)p=display?Palette.GEIST:Palette.INTER;
         if(!p.hasSpecimen()||p.displayOnly&&!display)return weighted(Typeface.DEFAULT,weight);
         Typeface family=fonts.get(p);
         if(family==null){
@@ -197,7 +197,8 @@ public final class MainActivity extends Activity {
         if(page==0)ScheduleWidget.refresh(this);
         int scroll=retain&&scroller!=null?scroller.getScrollY():0;
         capture();numberField=null;
-        sun=prefs.getBoolean("sun",true);theme=Palette.valueOf(prefs.getString(sun?"sunTheme":"theme",sun?"MINT":"GLACIER"));
+        sun=prefs.getBoolean("sun",true);
+        theme=Palette.fromPreference(prefs.getString(sun?"sunTheme":"theme",null));
         int mode=prefs.getInt("mode",2);
         dark=mode==2||mode==0&&(getResources().getConfiguration().uiMode&48)==32;
         c=dark?theme.dark:theme.light;
@@ -1331,14 +1332,14 @@ public final class MainActivity extends Activity {
             rule(s);row(s,REFRESH,"Test repeat","Two reminders, one minute apart",CHEVRON,()->{close();test(true);});
             show();
         });
-        rule(l);row(l,INFO,"About & GitHub","Call Scheduler · 1.5.0",CHEVRON,()->go(6));
+        rule(l);row(l,INFO,"About & GitHub","Call Scheduler · 1.5.1",CHEVRON,()->go(6));
     }
     void identity(){
         LinearLayout banner=box(true);banner.setBackground(shape(c.wash,26,0));pad(banner,17,19);
         ImageView mark=new ImageView(this);mark.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
         banner.addView(mark,lp(d(68),d(68)));gap(banner,12);LinearLayout copy=box(false);
         copy.addView(text("Call Scheduler",21,650,c.ink));space(copy,5);
-        copy.addView(text("Version 1.5.0",14,510,c.muted));banner.addView(copy,weight());body.addView(banner);
+        copy.addView(text("Version 1.5.1",14,510,c.muted));banner.addView(copy,weight());body.addView(banner);
     }
     void about(){
         space(body,10);identity();heading("Project");
@@ -1465,12 +1466,27 @@ public final class MainActivity extends Activity {
         for(Palette p:Palette.values()){
             Palette.Colors pc=dark?p.dark:p.light;
             LinearLayout r=box(true);pad(r,14,13);
-            TextView sample=center("Aa",24,620,pc.onAccent);sample.setTypeface(font(p,580,true));sample.setBackground(shape(pc.accent,14,0));
+            boolean signature=p==Palette.DAYBREAK, selected=p==theme;
+            View sample;
+            if(signature){
+                ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.art);
+                mark.setImageTintList(ColorStateList.valueOf(pc.onAccent));sample=mark;
+            }else{
+                TextView letters=center("Aa",24,620,pc.onAccent);
+                if(!sun)letters.setTypeface(font(p,580,true));sample=letters;
+            }
+            sample.setBackground(shape(pc.accent,14,0));
             r.addView(sample,lp(d(48),d(48)));gap(r,14);LinearLayout desc=box(false);
-            TextView title=text(p.label,18,620,pc.ink);title.setTypeface(font(p,620,true));desc.addView(title);space(desc,3);
-            desc.addView(text(p.description,12,430,pc.muted));r.addView(desc,weight());
-            if(p==theme)r.addView(icon(CHECK,pc.accent,22));
-            touch(r,pc.surface,18,p==theme?pc.accent:pc.border,()->{prefs.edit().putString(sun?"sunTheme":"theme",p.name()).apply();render(true);});
+            TextView title=text(p.label,18,620,pc.ink);
+            if(!sun)title.setTypeface(font(p,620,true));desc.addView(title);space(desc,3);
+            String detail=signature?"Signature theme":p.description;
+            desc.addView(text(detail,13,460,signature?pc.accent:pc.muted));r.addView(desc,weight());
+            if(selected)r.addView(icon(CHECK,pc.accent,22));
+            r.setSelected(selected);r.setContentDescription(p.label+", "+detail);
+            touch(r,signature?pc.wash:pc.surface,18,selected?pc.accent:pc.border,()->{
+                if(selected)return;
+                prefs.edit().putString(sun?"sunTheme":"theme",p.name()).apply();render(true);
+            });
             body.addView(r,lp(W,H));space(body,10);
         }
     }
