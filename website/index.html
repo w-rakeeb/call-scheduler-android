@@ -9,7 +9,10 @@
 <meta property="og:title" content="Call Scheduler for Android">
 <meta property="og:description" content="Schedule a phone call, set a reminder or plan a callback. Free for Android 8.0 and up.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://call-scheduler-android.vercel.app/assets/share.jpg">
+<meta property="og:image" content="https://call-scheduler-android.vercel.app/assets/share.jpg?v=apricot-hd">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Call Scheduler in Apricot with the next scheduled call and its controls">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg">
 <link rel="preload" href="assets/geist.ttf" as="font" type="font/ttf" crossorigin>
@@ -34,16 +37,16 @@
 <div class="actions"><a class="button" href="https://github.com/w-rakeeb/call-scheduler-android/releases/latest/download/Call-Scheduler.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Download APK</a><a class="link" href="#tour">Explore the app <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
 <div class="meta"><a href="https://github.com/w-rakeeb/call-scheduler-android/releases/tag/v1.5.1">v1.5.1</a><span>Android 8.0+</span><span>Free to use</span></div>
 </div>
-<div class="device"><div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="phone"><div class="glass"><img fetchpriority="high" src="assets/home.webp" alt="Upcoming calls in Apricot dark mode" width="1696" height="3696"><img class="day-screen" loading="lazy" src="assets/light.webp" alt="Upcoming calls in Apricot light mode" aria-hidden="true" width="1696" height="3696"><i aria-hidden="true"></i></div><b></b></div>
+<div class="device"><div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button type="button" class="phone" id="hero-open" aria-label="Enlarge the call list"><span class="glass"><img fetchpriority="high" src="assets/home.webp" srcset="assets/preview/home-424.webp 424w, assets/preview/home-848.webp 848w, assets/home.webp 1696w" sizes="(max-width: 740px) min(75vw, 313px), (max-width: 1050px) 30vw, 365px" alt="Upcoming calls in Apricot dark mode" width="1696" height="3696"><img class="day-screen" loading="lazy" src="assets/light.webp" srcset="assets/preview/light-424.webp 424w, assets/preview/light-848.webp 848w, assets/light.webp 1696w" sizes="(max-width: 740px) min(75vw, 313px), (max-width: 1050px) 30vw, 365px" alt="Upcoming calls in Apricot light mode" aria-hidden="true" width="1696" height="3696"></span></button>
 <div class="apricot-preview" role="group" aria-label="Preview the Apricot theme"><span>Apricot</span><button type="button" aria-pressed="true" data-mode="dark">Dark</button><button type="button" aria-pressed="false" data-mode="light">Light</button></div></div>
 </div>
 </section>
 <section id="tour" class="wrap tour">
 <div class="gallery"><div class="matrix" aria-hidden="true"></div>
 <button class="phone" id="enlarge" aria-label="Enlarge selected screenshot"><span class="glass">
-<img id="preview" loading="lazy" src="assets/keypad.webp" alt="Keypad with a sample phone number" width="1696" height="3696">
-<i aria-hidden="true"></i></span><b></b></button>
-<button class="zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6m-3 -3v6"/></svg>View screens</button>
+<img id="preview" loading="lazy" src="assets/keypad.webp" srcset="assets/preview/keypad-424.webp 424w, assets/preview/keypad-848.webp 848w, assets/keypad.webp 1696w" sizes="(max-width: 740px) min(75vw, 313px), (max-width: 1050px) 30vw, 365px" alt="Keypad with a sample phone number" width="1696" height="3696">
+</span></button>
+<button class="zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6m-3 -3v6"/></svg>View all 18 screens</button>
 </div>
 <div class="choice">
 <h2>From number<br>to callback.</h2>
@@ -57,6 +60,18 @@
 <div class="feature"><button aria-expanded="false" aria-controls="desc5" data-file="travel" data-alt="Choose a time zone and see the local equivalent">Time zones<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><p id="desc5" hidden>Follow the phone’s clock or pin a call to a city. Check the local time before saving.</p></div>
 <div class="feature"><button aria-expanded="false" aria-controls="desc6" data-file="themes" data-alt="Apricot selected in Appearance">Appearance<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><p id="desc6" hidden>Apricot is the signature theme. Try it in light or dark mode, or choose another of 15 palettes. Dial and Classic each remember your choice.</p></div>
 </div>
+</div>
+</section>
+<section class="details-band" aria-label="A closer look at call controls">
+<div class="wrap details-pair">
+<button type="button" class="detail" data-shot="home" aria-label="Enlarge next call">
+<span class="crop"><img src="assets/home.webp" srcset="assets/preview/home-424.webp 424w, assets/preview/home-848.webp 848w, assets/home.webp 1696w" sizes="(max-width:740px) 94vw, (min-width:1600px) 675px, 43vw" loading="lazy" width="1696" height="3696" alt="Your next call with shortcuts to call now or edit the schedule"></span>
+<span class="detail-title">Next call<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 18 6M7 6h11v11"/></svg></span>
+</button>
+<button type="button" class="detail" data-shot="live" aria-label="Enlarge live retries">
+<span class="crop"><img src="assets/live.webp" srcset="assets/preview/live-424.webp 424w, assets/preview/live-848.webp 848w, assets/live.webp 1696w" sizes="(max-width:740px) 94vw, (min-width:1600px) 675px, 43vw" loading="lazy" width="1696" height="3696" alt="Countdown to the next call with delay and stop controls"></span>
+<span class="detail-title">Live retries<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 18 6M7 6h11v11"/></svg></span>
+</button>
 </div>
 </section>
 <section id="routine">
@@ -95,20 +110,29 @@
 </footer>
 <dialog id="viewer" aria-label="App screenshots">
 <div class="viewer-top"><span id="screen-title" aria-live="polite"></span><button class="dismiss" aria-label="Close screenshots">×</button></div>
-<div class="slides">
-<img src="assets/keypad.webp" alt="Keypad" loading="lazy" width="1696" height="3696">
-<img src="assets/editor.webp" alt="Automatic calls" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/reminder.webp" alt="Reminders" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/options.webp" alt="Follow-ups" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/live.webp" alt="Retries" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/travel.webp" alt="Time zones" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/themes.webp" alt="Appearance" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/home.webp" alt="Call list" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/light.webp" alt="Apricot in light mode" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/repeat.webp" alt="Retry timing" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/readiness.webp" alt="Readiness check" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/early.webp" alt="Count an early try" loading="lazy" width="1696" height="3696" hidden>
-<img src="assets/settings.webp" alt="Settings" loading="lazy" width="1696" height="3696" hidden>
+<div class="slides" tabindex="0" aria-label="Screenshot. Zoom in and drag to explore.">
+<img data-name="keypad" alt="Keypad" draggable="false" width="2544" height="5544">
+<img data-name="editor" alt="Automatic calls" draggable="false" width="2544" height="5544" hidden>
+<img data-name="reminder" alt="Reminders" draggable="false" width="2544" height="5544" hidden>
+<img data-name="options" alt="Follow-ups" draggable="false" width="2544" height="5544" hidden>
+<img data-name="live" alt="Retries" draggable="false" width="2544" height="5544" hidden>
+<img data-name="travel" alt="Time zones" draggable="false" width="2544" height="5544" hidden>
+<img data-name="themes" alt="Appearance" draggable="false" width="2544" height="5544" hidden>
+<img data-name="home" alt="Call list" draggable="false" width="2544" height="5544" hidden>
+<img data-name="light" alt="Apricot in light mode" draggable="false" width="2544" height="5544" hidden>
+<img data-name="repeat" alt="Retry timing" draggable="false" width="2544" height="5544" hidden>
+<img data-name="readiness" alt="Readiness check" draggable="false" width="2544" height="5544" hidden>
+<img data-name="early" alt="Count an early try" draggable="false" width="2544" height="5544" hidden>
+<img data-name="settings" alt="Settings" draggable="false" width="2544" height="5544" hidden>
+<img data-name="empty" alt="Quick start" draggable="false" width="2544" height="5544" hidden>
+<img data-name="confirm" alt="Call confirmation" draggable="false" width="2544" height="5544" hidden>
+<img data-name="history" alt="History" draggable="false" width="2544" height="5544" hidden>
+<img data-name="guide" alt="Quick guide" draggable="false" width="2544" height="5544" hidden>
+<img data-name="about" alt="About Call Scheduler" draggable="false" width="2544" height="5544" hidden>
+</div>
+<div class="tools" role="group" aria-label="Screenshot zoom">
+<button data-scale="1" aria-pressed="true">Fit</button><button data-scale="2" aria-pressed="false">2×</button><button data-scale="4" aria-pressed="false">4×</button>
+<a class="original" target="_blank" rel="noopener">Original<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 18 6M7 6h11v11"/></svg></a>
 </div>
 <div class="arrows"><button aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><span id="counter"></span><button aria-label="Next screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
 </dialog>

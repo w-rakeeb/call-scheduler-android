@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 948" width="448" height="948" fill="none">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2=".72" y2="1">
+      <stop stop-color="#63534c"/><stop offset=".045" stop-color="#fff1df"/><stop offset=".108" stop-color="#aa9182"/><stop offset=".24" stop-color="#685753"/><stop offset=".35" stop-color="#dec5af"/><stop offset=".52" stop-color="#9c8375"/><stop offset=".72" stop-color="#584942"/><stop offset=".91" stop-color="#e5c5ad"/><stop offset=".98" stop-color="#fff5e4"/><stop offset="1" stop-color="#877063"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#0f0d10"/><stop offset=".12" stop-color="#484044"/><stop offset=".38" stop-color="#141217"/><stop offset=".82" stop-color="#151519"/><stop offset=".94" stop-color="#484147"/><stop offset="1" stop-color="#141218"/>
+    </linearGradient>
+    <linearGradient id="keys" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#e5ccae"/><stop offset=".06" stop-color="#66544b"/><stop offset=".92" stop-color="#a9917d"/><stop offset="1" stop-color="#463b37"/>
+    </linearGradient>
+    <radialGradient id="lens" cx=".55" cy=".38">
+      <stop stop-color="#58688c"/><stop offset=".26" stop-color="#2a3554"/><stop offset=".56" stop-color="#131627"/><stop offset=".94" stop-color="#050611"/>
+    </radialGradient>
+    <mask id="screen"><rect width="448" height="948" fill="white"/><rect x="12" y="12" width="424" height="924" rx="48" fill="black"/></mask>
+  </defs>
+  <g mask="url(#screen)">
+    <rect x="442" y="192" width="6" height="115" rx="2.5" fill="url(#keys)"/>
+    <rect x="442" y="345" width="6" height="67" rx="2.5" fill="url(#keys)"/>
+    <rect y="233" width="6" height="52" rx="2.5" fill="url(#keys)"/>
+    <rect x="3" y="1" width="442" height="946" rx="59" fill="url(#rim)"/>
+    <path d="M3 94h442M3 861h442M80 1v947M368 1v947" stroke="#533b35" stroke-width="3" opacity=".7"/>
+    <rect x="6" y="4" width="436" height="940" rx="56" fill="url(#edge)" stroke="#211b1b"/>
+    <rect x="8" y="6" width="432" height="936" rx="54" fill="#060609"/>
+    <rect x="11.5" y="11.5" width="425" height="925" rx="48.5" stroke="#26252a" fill="#050609"/>
+    <rect x="188" y="5" width="72" height="2" rx="1" fill="#363133"/>
+  </g>
+  <circle cx="224" cy="34" r="8.4" fill="#07080d" stroke="#22232b"/>
+  <circle cx="224" cy="34" r="5.7" fill="url(#lens)"/>
+  <circle cx="226" cy="31" r="1.1" fill="#a4bfed" opacity=".43"/>
+</svg>

@@ -25,7 +25,9 @@
   <a href="SUPPORT.md">Support</a>
 </p>
 
-[![Call Scheduler in Dial view with Maya Chen’s next call and the new keypad](docs/showcase/dial.png)](https://call-scheduler-android.vercel.app/)
+[![Maya Chen’s next scheduled call, with its note and Call now and Edit controls](docs/showcase/dial.png)](docs/showcase/8k/dial.png)
+
+<p align="center"><a href="https://call-scheduler-android.vercel.app/#tour">Explore 18 screens</a> · <a href="docs/showcase/8k">View the 8K artwork</a></p>
 
 ## Calls on your terms
 
@@ -40,11 +42,15 @@ You promised to call Maya at **2:30 PM** about a design proposal. Pick her conta
 
 **New in 1.5.1** · [Apricot](docs/screenshots/themes.png) is the signature theme. Preview the call list in [dark](docs/screenshots/home.png) and [light](docs/screenshots/light.png) mode. Open the new gear icon to choose your colors.
 
+Open the **Keypad** to enter a number or pick a contact. Choose **Schedule** to set a time, or **Call now** to review the number and line before dialing.
+
+[![Keypad with a sample phone number, Schedule and Call now](docs/showcase/keypad.png)](docs/showcase/8k/keypad.png)
+
 ## When you need a second try
 
 Use **Repeat → Retries** for a series of calls or reminders. Choose a limit and fixed or growing gaps. Tap the contact beneath the countdown to see upcoming attempts. Delay one or stop for today.
 
-[![Two phones showing the retry editor and active call controls](docs/showcase/callbacks.png)](https://call-scheduler-android.vercel.app/#routine)
+[![Retry countdown with the next attempt, Delay and Stop retries controls](docs/showcase/callbacks.png)](docs/showcase/8k/callbacks.png)
 
 - **Count as first try** can replace an upcoming first attempt within 30 minutes. [See the choices](docs/screenshots/early.png).
 - **Stop on connection** checks the previous outgoing call with optional Call Log access. Voicemail can count. Unavailable records also stop retries.
@@ -66,7 +72,7 @@ Use **Repeat → Retries** for a series of calls or reminders. Choose a limit an
 
 Apricot pairs peach with graphite at night and warm brown with cream in light mode. In **Settings → Appearance**, choose a mode or follow Android. Dial and Classic each remember your selection from 15 palettes.
 
-[![Apricot in light mode beside the dark Appearance screen](docs/showcase/appearance.png)](docs/screenshots/themes.png)
+[![The same call in Apricot’s light and dark modes, side by side](docs/showcase/appearance.png)](docs/showcase/8k/appearance.png)
 
 <details>
 <summary><strong>View all 18 app screens</strong></summary>
