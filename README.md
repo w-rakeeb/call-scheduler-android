@@ -7,22 +7,9 @@
 <p align="center"><strong>Make a call now, schedule it for later or get a reminder on Android.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/w-rakeeb/call-scheduler-android/releases/latest"><img src="https://img.shields.io/github/v/release/w-rakeeb/call-scheduler-android?label=release&amp;color=blue" alt="Latest release"></a>
-  <a href="https://github.com/w-rakeeb/call-scheduler-android/releases"><img src="https://img.shields.io/github/downloads/w-rakeeb/call-scheduler-android/total?label=asset%20downloads&amp;color=blue" alt="Release asset downloads"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/Android-8.0%2B-blue" alt="Android 8.0 or later"></a>
-  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/privacy-on%20device-blue" alt="Data stays on your device"></a>
-</p>
-
-<p align="center">
   <a href="https://github.com/w-rakeeb/call-scheduler-android/releases/latest/download/Call-Scheduler.apk">Download APK</a> &nbsp;·&nbsp;
   <a href="https://call-scheduler-android.vercel.app/#tour">App tour</a> &nbsp;·&nbsp;
   <a href="https://github.com/w-rakeeb/call-scheduler-android/releases/latest">Releases</a>
-</p>
-<p align="center">
-  <a href="GUIDE.md">Guide</a> &nbsp;·&nbsp;
-  <a href="CONTRIBUTING.md#build-on-windows">Build</a> &nbsp;·&nbsp;
-  <a href="PRIVACY.md">Privacy</a> &nbsp;·&nbsp;
-  <a href="SUPPORT.md">Support</a>
 </p>
 
 [![Maya Chen’s next scheduled call, with its note and Call now and Edit controls](docs/showcase/dial.png)](docs/showcase/8k/dial.png)
@@ -75,6 +62,13 @@ Use **Repeat → Retries** for a series of calls or reminders. Choose a limit an
 **Compatibility** · Android 8.0 or newer. Automatic calls require a voice-capable device and a working line. Carrier rates apply. Devices without calling service can still use reminders. Version 1.6.0 was installed on a OnePlus 15 running Android 17. [Testing and limitations](CONTRIBUTING.md#testing).
 
 **Privacy** · No account, ads, analytics or internet permission. Schedules, favorites, templates and the last 250 events live on your device. Manual exports include readable contact details. There is no paid attempt limit. [See what each permission does](PRIVACY.md).
+
+<p align="center">
+  <a href="GUIDE.md">Guide</a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md#build-on-windows">Build</a> &nbsp;·&nbsp;
+  <a href="PRIVACY.md">Privacy</a> &nbsp;·&nbsp;
+  <a href="SUPPORT.md">Support</a>
+</p>
 
 ## Apricot in light and dark
 
