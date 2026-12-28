@@ -1,5 +1,17 @@
 # Changes
 
+## 1.7.0
+
+Plan a week of calls, see the next 31 days and turn a missed call into a reminder you can review before saving.
+
+- **Planner** adds month and week views with a dated timeline. Overlap checks include retries and flag automatic calls within five minutes over 31 days.
+- **Contact defaults** remember call type, SIM, speakerphone and retry settings for a favorite or profile.
+- **Quiet hours** skip scheduled automatic calls during a daily window. Reminders and calls you start yourself still work.
+- **Statistics** summarizes the last 30 days of saved history. The resizable widget adds a quick reminder and a second schedule when space permits.
+- **App lock** uses Android authentication. Backup exports now default to password protection. Keep your password somewhere safe.
+- **Check for updates** contacts GitHub only when requested. No schedule data is sent.
+- **Undo** now appears when you pause a schedule during search.
+
 ## 1.6.0
 
 Pin the people you call often, pick a time in one tap and take a break from recurring calls without rebuilding the schedule.

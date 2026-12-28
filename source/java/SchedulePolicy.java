@@ -4,9 +4,21 @@ import java.time.*;
 import java.util.*;
 import java.util.function.LongPredicate;
 
-/** Upcoming planned minutes only. Carrier delays and manual calls are not predictable. */
+/** Five-minute buffer around planned calls. Carrier delays and manual calls are not predictable. */
 final class SchedulePolicy {
-    private static final long WEEK = 7L * 86400000;
+    static final long WINDOW=31L*86400000;
+    static boolean quiet(int minute,int from,int to){
+        return from<to?minute>=from&&minute<to:minute>=from||minute<to;
+    }
+    static boolean newer(String tag,String current){
+        if(!tag.matches("v?[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}"))return false;
+        String[] a=tag.replace("v","").split("\\."),b=current.split("\\.");
+        for(int i=0;i<3;i++){
+            int diff=Integer.parseInt(a[i])-Integer.parseInt(b[i]);
+            if(diff!=0)return diff>0;
+        }
+        return false;
+    }
     private SchedulePolicy() {}
 
     static long shortcut(int option,long now,ZoneId zone){
@@ -33,9 +45,10 @@ final class SchedulePolicy {
 
     static Overlap overlap(Plan request,List<Plan> saved){
         if(!request.auto||!request.enabled||request.due<=0)return null;
-        long start=request.due/60000*60000;
-        BitSet times=new BitSet(7*1440);
-        visit(request,start,start+WEEK,t->{times.set((int)((t-start)/60000));return false;});
+        long first=request.due/60000*60000;
+        long start=first-5*60000;
+        BitSet times=new BitSet(31*1440+10);
+        visit(request,first,first+WINDOW,t->{int i=(int)((t-start)/60000);times.set(i-5,i+6);return false;});
         long end=start+times.length()*60000L;
         Overlap earliest=null;
         for(Plan other:saved){
@@ -50,7 +63,7 @@ final class SchedulePolicy {
         return earliest;
     }
 
-    private static long visit(Plan p,long start,long end,LongPredicate test){
+    static long visit(Plan p,long start,long end,LongPredicate test){
         long at=p.due;
         if(at<=0||at>=end)return 0;
         ZoneId zone=p.zone();

@@ -14,7 +14,7 @@
 
 [![Maya Chen’s next scheduled call, with its note and Call now and Edit controls](docs/showcase/dial.png)](docs/showcase/8k/dial.png)
 
-<p align="center"><a href="https://call-scheduler-android.vercel.app/#tour">Explore 20 screens</a> · <a href="docs/showcase/8k">View the 8K artwork</a></p>
+<p align="center"><a href="https://call-scheduler-android.vercel.app/#tour">Explore 26 screens</a> · <a href="docs/showcase/8k">View the 8K artwork</a></p>
 
 ## Calls on your terms
 
@@ -27,13 +27,16 @@ You promised to call Maya at **2:30 PM** about a design proposal. Pick her conta
 | Call a little early | **Call now** | Check the number and SIM before dialing. A single run keeps the original schedule. |
 | Follow up every week | **Repeat** | Preview dates, set a limit and move one occurrence when plans change. |
 
-### New in 1.6.0
+### New in 1.7.0
 
-Pin Maya in [Favorites](docs/screenshots/favorites.png). Tap her name to start a new schedule, or hold it to see her [upcoming calls and recent activity](docs/screenshots/profile.png). Pick **+10 min**, **+30 min**, **Tonight** or **Tomorrow** in the [time picker](docs/screenshots/editor.png).
+Open **Planner** beside the keypad to see the [month](docs/screenshots/planner.png), [week](docs/screenshots/week.png) or [upcoming timeline](docs/screenshots/timeline.png). Pick a date to start a schedule. Open **Missed calls** to turn a missed number into a reminder draft.
 
-- Going away? Choose **Pause until** from the [schedule menu](docs/screenshots/options.png). The next eligible date appears before you confirm.
-- Planning two calls at once? A warning flags matching minutes across the first seven days, including retries.
-- Switching phones? [Back up](GUIDE.md#backup-and-restore) schedules with optional templates and history. Review new entries before adding them.
+| For everyday use | Where to look |
+| --- | --- |
+| Avoid interruptions | [Quiet hours](docs/screenshots/quiet.png) and warnings when two automatic calls start within five minutes |
+| Reuse a preferred line or retry pattern | Save contact defaults, then start a draft from [Favorites](docs/screenshots/favorites.png) |
+| Review activity | [Statistics](docs/screenshots/stats.png) for the last 30 days of saved history |
+| Protect private information | App lock and [password-protected backups](docs/screenshots/export.png) |
 
 [Apricot](docs/screenshots/themes.png) is the signature theme. Preview the call list in [dark](docs/screenshots/home.png) and [light](docs/screenshots/light.png) mode.
 
@@ -59,9 +62,9 @@ Use **Repeat → Retries** for a series of calls or reminders. Choose a limit an
 2. In **Settings**, enable **Notifications** and **Alarms & reminders**. Enable **Phone** if you want automatic dialing.
 3. Try **Settings → Test alarms → One reminder**. A notification should arrive after 15 seconds. The test never dials.
 
-**Compatibility** · Android 8.0 or newer. Automatic calls require a voice-capable device and a working line. Carrier rates apply. Devices without calling service can still use reminders. Version 1.6.0 was installed on a OnePlus 15 running Android 17. [Testing and limitations](CONTRIBUTING.md#testing).
+**Compatibility** · Android 8.0 or newer. Automatic calls require a voice-capable device and a working line. Carrier rates apply. Devices without calling service can still use reminders. Version 1.7.0 was installed on a OnePlus 15 running Android 17. [Testing and limitations](CONTRIBUTING.md#testing).
 
-**Privacy** · No account, ads, analytics or internet permission. Schedules, favorites, templates and the last 250 events live on your device. Manual exports include readable contact details. There is no paid attempt limit. [See what each permission does](PRIVACY.md).
+**Privacy** · No account, advertising or analytics. The optional update check connects to GitHub. Schedules, favorites, templates and the last 250 events live on your device. Backups are password-protected by default. There is no paid attempt limit. [See what each permission does](PRIVACY.md).
 
 <p align="center">
   <a href="GUIDE.md">Guide</a> &nbsp;·&nbsp;

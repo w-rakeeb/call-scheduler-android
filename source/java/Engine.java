@@ -161,12 +161,22 @@ final class Engine {
         else nm.cancel("retry",p.id);
         if(error)notice(p,"Call skipped",status,false,true);
     }
+    boolean quiet(long stamp){
+        if(!store.prefs.getBoolean("quiet",false))return false;
+        java.time.LocalTime t=Plan.local(stamp,ZoneId.systemDefault()).toLocalTime();
+        return SchedulePolicy.quiet(t.getHour()*60+t.getMinute(),store.prefs.getInt("from",1320),store.prefs.getInt("to",420));
+    }
     void fire(int id,long stamp){
         Plan p=store.get(id);long now=System.currentTimeMillis();
         if(p==null||!p.enabled||p.due!=stamp)return;
         if(stamp>now+1000){arm(p);return;}
         if(now-stamp>90000){if(p.unit==Plan.WAKE)stop(id,stamp,"Missed retry window");else finish(p,"Too late to dial safely",true);return;}
         if(p.skipped(stamp,p.zone())){stop(id,stamp,"Exception date");return;}
+        if(p.auto&&(quiet(stamp)||quiet(now))){
+            if(p.unit==Plan.WAKE)stop(id,stamp,"Quiet hours · retries skipped");
+            else finish(p,"Quiet hours · skipped",false);
+            return;
+        }
         if(p.auto&&p.unit==Plan.WAKE){
             try{
                 if(!phone()||!notifications()){stop(id,stamp,"Check app permissions");return;}
@@ -210,7 +220,7 @@ final class Engine {
             finish(p,reason==null?"Dial requested":reason,reason!=null);
         }catch(RuntimeException e){finish(p,"Android blocked the request",true);}
     }
-    boolean privateMode(){return store.prefs.getBoolean("privacy",false);}
+    boolean privateMode(){return store.prefs.getBoolean("privacy",false)||store.prefs.getBoolean("locked",false);}
     String countNow(Plan shown,Plan once){
         Plan p=store.get(shown.id);
         if(p==null||!Store.encode(p).equals(Store.encode(shown))||!p.canCount(System.currentTimeMillis()))
@@ -282,6 +292,7 @@ final class Engine {
                 .putExtra("token",token).putExtra("snapshot",Store.encode(p)),FLAGS);
     }
     void respond(Intent i){
+        if(store.prefs.getBoolean("locked",false))return;
         Plan p=Store.decode(i.getStringExtra("snapshot"));if(p==null)return;
         String key="pending"+p.id;long token=i.getLongExtra("token",0);
         if(token==0||store.prefs.getLong(key,0)!=token)return;
@@ -317,7 +328,7 @@ final class Engine {
                 .setContentTitle(title).setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body))
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(c,0,new Intent(c,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),FLAGS));
-            if(reminder){
+            if(reminder&&!store.prefs.getBoolean("locked",false)){
                 long token=System.currentTimeMillis();store.prefs.edit().putLong("pending"+p.id,token).commit();
                 if(voice()&&phone()&&Build.VERSION.SDK_INT>=31){
                     n.addAction(new Notification.Action.Builder(null,"Call now",action(p,"call",token)).setAuthenticationRequired(true).build());

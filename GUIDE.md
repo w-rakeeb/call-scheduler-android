@@ -82,6 +82,23 @@ Minute and hour intervals use elapsed time. Day, week and month schedules use th
 
 ## Daily tools
 
+### Planner and callbacks
+
+Open the calendar beside the keypad. Tap a date in **Month** or **Week** and choose **Schedule**. Dots indicate planned calls or reminders. **Upcoming** lists the next 31 calendar days, including planned retry attempts, in phone time. Opening an occurrence opens its schedule. Use **Move next only** to change the next occurrence independently.
+
+**Missed calls** shows up to 20 distinct dialable numbers from the past week when Android allows Call Log access. Pick a number to create a reminder draft. Confirm the number and time before saving. **Statistics** counts attempts, reminders, retries and errors from the last 30 days within the 250 most recent saved events. Retries also contribute to call or reminder counts.
+
+Choose **Save contact defaults** from the menu on a saved schedule. It remembers the call type, SIM, speaker and retry pattern. Start the next draft from a favorite or profile. A missed call always starts as a reminder. Use **Clear contact defaults** in the profile to reset preferences.
+
+### Quiet hours and app lock
+
+In **Settings → Quiet hours**, choose start and end times on the phone clock. The interval can cross midnight. Scheduled automatic calls in this window are skipped. An active retry series stops for the day. There is no catch-up call. Manual calls and reminders are unaffected.
+
+Enable **App lock** in Settings. Unlock with an eligible biometric or your device screen lock. Older Android devices use the screen lock. Locking hides details on notifications and widgets, restricts their actions and blocks screenshots. Scheduled calls still run in the background. Turn off app lock before removing the device screen lock.
+
+**About & GitHub → Check for updates → Check GitHub** checks the stable release. If a newer version is available, open its release page and install the APK over your existing official copy.
+
+
 ### Favorites and profiles
 
 Open a schedule’s **⋯ → Contact profile → Add to favorites**. You can also open **Settings → Favorites** to find a number from your schedules or history. Profiles group records by the saved number. A number with and without a country code may appear separately.
@@ -94,7 +111,7 @@ Open a schedule’s **⋯ → Contact profile → Add to favorites**. You can al
 
 Tap **+10 min** or **+30 min** to jump ahead from the current clock minute. **Tonight** selects 8 PM if still available. **Tomorrow** selects 9 AM the next day. These times use the schedule’s time zone. You can still adjust the date or clock before saving.
 
-When you save or resume an automatic call, a warning highlights another automatic call planned for the same minute in the first seven days from the proposed start. Planned retries count. Cancel to adjust the time or choose **Keep both**. Calls can run long, so different start minutes can still overlap. Busy-call handling applies when a call is due.
+When you save or resume an automatic call, a warning highlights another automatic call planned within five minutes in the first 31 days from the proposed start. Planned retries count. Cancel to adjust the time or choose **Keep both**. Calls can run long, so different start minutes can still overlap. Busy-call handling applies when a call is due.
 
 ### Taking a break
 
@@ -105,7 +122,7 @@ Choose **Pause until** for a recurring schedule. Pick the first day you’re ava
 ### Other tools
 
 - **Readiness check** in Settings checks alarms and notifications, the selected calling line and optional permissions used by active schedules. Test a reminder before relying on a new setup. Network service and manufacturer battery limits can still affect delivery.
-- **Home screen widget** in Settings opens the launcher’s pinning prompt where available. Tap the widget to open schedules. The button pauses the next schedule or stops the rest of an active retry series.
+- **Home screen widget** in Settings opens the launcher’s pinning prompt where available. Tap the widget to open schedules or **+** to draft a reminder. Resize it vertically to see the following schedule. The button pauses the next schedule or stops the rest of an active retry series.
 - **Move next only** in a repeating schedule’s menu changes one time on the same date. The following regular occurrence keeps its time. A move cannot cross the next occurrence.
 - **Save as template** stores the contact, timing and settings. Open **Templates** in the call list or **Settings → Templates** to start a fresh draft. Review the date and line before saving. **Duplicate** also keeps the clock time, weekdays and applicable end date.
 - **Advanced options → Time zone** lets the schedule follow your phone or stay tied to a city. Changing this option keeps the time you entered. Check the phone’s local time before saving. Minute and hour intervals use elapsed time.
@@ -114,7 +131,7 @@ Choose **Pause until** for a recurring schedule. Pick the first day you’re ava
 ## Backup and restore
 
 1. Open **Settings → Backup and restore → Export schedules**. Uncheck any schedules you want to leave out. Turn on **Templates** or **History** only if you want to include all entries in that category.
-2. Choose a private location. The JSON file is readable and can include phone numbers, notes, timing and activity. SIM identifiers, favorites and photos stay on the original phone. A running retry series exports its usual start time.
+2. Choose a private location. Password protection is on by default. Choose a file location and enter a password of at least 10 characters twice. Save the password separately. To restore a .csb file, enter the same password. If protection is disabled, the JSON file exposes phone numbers, notes, timing and activity. SIM identifiers, favorites and photos stay on the original phone. A running retry series exports its usual start time.
 3. Choose **Restore schedules** on the destination phone. Review how many entries will be added or skipped. Existing schedules and templates are preserved. Matching schedules, template names and history events are skipped. History keeps the newest 250 entries. Schedule-only backups from earlier releases also work.
 4. New schedules start paused. Open each copy and check the recipient, time zone, date, repeat pattern and SIM before saving. Delete the file when you no longer need it.
 
@@ -141,10 +158,10 @@ Tap the gear at the top of the call list and open **Appearance**. Choose **Dial*
 | Phone | Automatic dialing, checking whether the phone is busy and selecting a line. Reminders work without this permission. |
 | Alarms & reminders | Precise scheduling on Android 12 and later. Upcoming schedules can appear in Android’s next alarm indicator. |
 | Notifications and vibration | Reminders, notes, timer alerts and controls to stop retries. |
-| Call Log | Optional connection check for automatic retries and minute repeats. The app checks outgoing calls near the previous attempt and matches the number. It does not copy call-log records into history. |
+| Call Log | Optional missed-call picker and connection check for automatic retries and minute repeats. The app checks outgoing calls near the previous attempt and matches the number. It does not copy call-log records into history. |
 | Boot completed | Restores saved schedules after restarting and unlocking the phone. |
 
-This app uses local storage. It does not upload schedules, notes or history. No account or internet permission is required. GitHub links open externally. Your system dialer and carrier can keep their own call records. Clearing app data or uninstalling removes local schedules and history.
+This app uses local storage. It does not upload schedules, notes or history. No account is required. Internet access is used only for the update check. GitHub links open externally. Your system dialer and carrier can keep their own call records. Clearing app data or uninstalling removes local schedules and history.
 
 ## Troubleshooting
 

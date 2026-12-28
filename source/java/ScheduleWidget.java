@@ -8,6 +8,7 @@ import java.util.*;
 
 public final class ScheduleWidget extends AppWidgetProvider {
     public void onUpdate(Context c,AppWidgetManager manager,int[] ids){refresh(c);}
+    @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,android.os.Bundle options){refresh(c);}
     static void refresh(Context c){
         try{
             AppWidgetManager m=AppWidgetManager.getInstance(c);
@@ -26,19 +27,34 @@ public final class ScheduleWidget extends AppWidgetProvider {
             views.setTextViewText(R.id.label,"Call Scheduler");
             views.setTextViewText(R.id.control,"Open schedules  ›");
             views.setTextViewText(R.id.when,"All clear");
+            boolean locked=store.prefs.getBoolean("locked",false);
+            boolean hide=store.prefs.getBoolean("privacy",false)||locked;
+            Intent add=new Intent(c,MainActivity.class).setAction("newReminder").setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            views.setOnClickPendingIntent(R.id.add,PendingIntent.getActivity(c,42,add,Engine.FLAGS));
             if(next!=null){
                 String label=next.retrying()?"Attempt "+(next.used+1)+" of "+next.limit:next.auto?"Next call":"Next reminder";
-                if(!store.prefs.getBoolean("privacy",false))label+="  ·  "+next.name();
+                if(!hide)label+="  ·  "+next.name();
                 views.setTextViewText(R.id.label,label);
                 views.setTextViewText(R.id.when,android.text.format.DateFormat.format("MMM d",next.due)+"  ·  "+
                     android.text.format.DateFormat.getTimeFormat(c).format(new Date(next.due)));
+                if(!locked){
                 Intent i=new Intent(c,Receiver.class).setAction(next.retrying()?"stop":"pause")
                     .setData(Uri.parse("callscheduler://widget/"+next.id+"/"+next.due))
                     .putExtra("id",next.id).putExtra("stamp",next.due);
                 views.setTextViewText(R.id.control,next.retrying()?"Stop retries":"Pause schedule");
                 views.setOnClickPendingIntent(R.id.control,PendingIntent.getBroadcast(c,next.id,i,Engine.FLAGS));
             }
-            m.updateAppWidget(provider,views);
+            }
+            Plan second=null;
+            for(Plan p:store.list())if(next!=null&&p.enabled&&p.id!=next.id&&!p.number.isEmpty()){second=p;break;}
+            for(int id:m.getAppWidgetIds(provider)){
+                boolean wide=m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)>=260;
+                boolean tall=m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)>=150;
+                views.setViewVisibility(R.id.detail,tall&&second!=null?0:8);
+                if(second!=null)views.setTextViewText(R.id.detail,"Then · "+android.text.format.DateFormat.format("MMM d · HH:mm",second.due)+(hide?"":" · "+second.name()));
+                views.setTextViewText(R.id.control,locked||next==null?(wide?"Open schedules":"Open"):next.retrying()?"Stop retries":wide?"Pause schedule":"Pause");
+                m.updateAppWidget(id,views);
+            }
         }catch(RuntimeException ignored){}
     }
 }

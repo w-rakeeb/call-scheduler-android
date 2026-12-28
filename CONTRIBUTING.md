@@ -48,7 +48,9 @@ For a reminder with retries due within 30 minutes, count the first attempt early
 
 Check the time shortcuts with a fixed zone and verify that **Pause until** respects the repeat pattern. Try overlapping automatic schedules without dialing. Confirm a canceled warning makes no change. Restore the same test file twice, including templates and history. Verify that the second restore adds no entries and new schedules stay paused. Test both swipe directions and Undo on reminders.
 
-The v1.6.0 checks used an Android 15 emulator and a OnePlus 15 running Android 17. The isolated test build blocked outgoing calls. No carrier call was placed during these checks. Carrier behavior, manufacturer power management and other Android versions can vary.
+Exercise the month, week and upcoming views with recurring schedules. Check overnight quiet hours, wrong backup passwords, search Undo and the missed-call draft. Confirm app lock on a test device with screen credentials. Check updates manually and confirm offline scheduling still works.
+
+The v1.7.0 checks used an Android 15 emulator and a OnePlus 15 running Android 17. The isolated test build blocked outgoing calls. No carrier call was placed during these checks. Carrier behavior, manufacturer power management and other Android versions can vary.
 
 ## Proposing a change
 

@@ -20,15 +20,21 @@ public class PlanTest {
         assert SchedulePolicy.overlap(b,saved)==null;
         b.enabled=false;assert SchedulePolicy.overlap(a,saved)==null;
         b.enabled=true;b.auto=false;assert SchedulePolicy.overlap(a,saved)==null;b.auto=true;
-        b.due=t+7*86400000L;assert SchedulePolicy.overlap(a,saved)==null;
+        b.due=t+7*86400000L;assert SchedulePolicy.overlap(a,saved)!=null;
+        b.due=t+32*86400000L;assert SchedulePolicy.overlap(a,saved)==null;
+        assert SchedulePolicy.newer("v1.10.0","1.7.0")&&!SchedulePolicy.newer("v1.7.0","1.7.0");
+        assert SchedulePolicy.quiet(1380,1320,420)&&SchedulePolicy.quiet(0,1320,420)&&!SchedulePolicy.quiet(420,1320,420);
+        assert SchedulePolicy.quiet(600,600,700)&&!SchedulePolicy.quiet(700,600,700);
+        b.due=t-300000;assert SchedulePolicy.overlap(a,saved)!=null;
+        b.due=t-360000;assert SchedulePolicy.overlap(a,saved)==null;
         b.unit=Plan.WAKE;b.limit=3;b.interval=2;b.days=0;b.anchor=b.due=t-240000;
-        assert SchedulePolicy.overlap(a,saved).when==t;
-        b.limit=2;assert SchedulePolicy.overlap(a,saved)==null;
+        assert SchedulePolicy.overlap(a,saved)!=null;
+        b.limit=2;assert SchedulePolicy.overlap(a,saved)!=null;
         b.unit=Plan.MINUTE;b.interval=1;b.limit=5;
-        assert SchedulePolicy.overlap(a,saved).when==t;
-        b.used=1;assert SchedulePolicy.overlap(a,saved)==null;
+        assert SchedulePolicy.overlap(a,saved)!=null;
+        b.used=1;assert SchedulePolicy.overlap(a,saved)!=null;
         b.limit=0;b.used=0;b.anchor=b.due=t-86400000L*200;
-        assert SchedulePolicy.overlap(a,saved).when==t;
+        assert SchedulePolicy.overlap(a,saved)!=null;
         a.resumeDay=sat.toEpochDay();a.advance(t,zone);assert a.resumeDay==0;
     }
     public static void main(String[] args){
@@ -138,6 +144,14 @@ public class PlanTest {
         travel.fixedZone=zone.getId();assert !travel.follow(bangkok)&&travel.due==morning;
         travel.fixedZone="";travel.unit=Plan.HOUR;assert travel.follow(bangkok)&&travel.due==morning;
         checkPolicy();
+        try{
+            byte[] original="example backup".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            byte[] sealed=BackupCipher.crypt(original,"sample password".toCharArray(),true);
+            assert java.util.Arrays.equals(original,BackupCipher.crypt(sealed,"sample password".toCharArray(),false));
+            sealed[sealed.length-1]^=1;
+            try{BackupCipher.crypt(sealed,"sample password".toCharArray(),false);throw new AssertionError("Altered file accepted");}
+            catch(java.security.GeneralSecurityException expected){}
+        }catch(Exception failure){throw new AssertionError(failure);}
         System.out.println("PASS: timing shortcuts, pause dates, overlap checks, calendar edits, early actions, overrides, late retry spacing, travel, independent instant runs, recurrence, end dates, fixed and growing gaps, exceptions, manual stop, next weekday, daily reset, midnight, limits, missed alarms, leap month, DST and number validation");
     }
 }
